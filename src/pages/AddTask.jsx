@@ -53,10 +53,10 @@ export default function AddTask() {
 
         <aside className="space-y-6">
           <div className="card p-5">
-            <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-500">
               <Sparkles size={14} /> {t('addPage.livePreview')}
             </p>
-            <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+            <div className="rounded-2xl border-2 border-dashed border-primary-200/80 bg-gradient-to-br from-primary-50/40 to-white p-4 dark:border-primary-500/30 dark:from-primary-500/5 dark:to-slate-900">
               <h3 className="break-words font-semibold text-ink dark:text-white">{preview.title || t('addPage.previewTitle')}</h3>
               <p className="mt-1 line-clamp-2 break-words text-sm text-slate-500">{preview.description || t('addPage.previewDesc')}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">

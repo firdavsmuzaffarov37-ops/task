@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import EmptyState from './components/EmptyState';
+import AuthModal from './components/AuthModal';
+import { Logo, Spinner } from './components/ui';
 import { useTasks } from './context/TaskContext';
+import { useAuth } from './context/AuthContext';
 import { useLanguage } from './context/LanguageContext';
 import { useToast } from './components/Toast';
 import { cn, getReminders, isOverdue } from './utils/helpers';
@@ -13,7 +16,10 @@ import MyTasks from './pages/MyTasks';
 import AddTask from './pages/AddTask';
 import Completed from './pages/Completed';
 import Profile from './pages/Profile';
+import Admin from './pages/Admin';
 import Settings from './pages/Settings';
+import Login from './pages/Login';
+import Register from './pages/Register';
 
 function NotFound() {
   const { t } = useLanguage();
@@ -36,12 +42,14 @@ function NotFound() {
 /** Show a one-time deadline reminder toast per browser session. */
 function useStartupReminder() {
   const { tasks, settings } = useTasks();
+  const { user, isConfigured } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const shown = useRef(false);
 
   useEffect(() => {
     if (shown.current || !settings.reminders) return undefined;
+    if (isConfigured && !user) return undefined;
     shown.current = true;
     if (sessionStorage.getItem('taskflow_reminded')) return undefined;
     const timer = setTimeout(() => {
@@ -59,11 +67,12 @@ function useStartupReminder() {
     }, 800);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user, isConfigured]);
 }
 
 export default function App() {
   const { settings } = useTasks();
+  const { user, loading, isConfigured } = useAuth();
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -75,6 +84,33 @@ export default function App() {
     setMobileOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  if (isConfigured && loading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas dark:bg-slate-950">
+        <Logo />
+        <Spinner className="h-6 w-6 text-primary-500" />
+      </div>
+    );
+  }
+
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+
+  // Require login before entering the app
+  if (isConfigured && !user) {
+    return (
+      <Routes location={location}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+
+  // Already signed in: keep users out of /login and /register
+  if (user && isAuthPage) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="min-h-screen">
@@ -90,6 +126,7 @@ export default function App() {
               <Route path="/add" element={<AddTask />} />
               <Route path="/completed" element={<Completed />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
@@ -107,6 +144,8 @@ export default function App() {
           <Plus size={26} />
         </Link>
       )}
+
+      <AuthModal />
     </div>
   );
 }

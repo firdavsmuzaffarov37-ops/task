@@ -6,12 +6,24 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-canvas font-sans text-ink transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.08) 0px, transparent 48%),
+      radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.05) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 45%),
+      radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.14) 0px, transparent 45%),
+      radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.06) 0px, transparent 50%);
   }
   ::selection {
-    @apply bg-primary-500/20;
+    @apply bg-primary-500/20 text-primary-700 dark:text-primary-200;
   }
   /* Native date picker icon in dark mode */
   .dark input[type='date']::-webkit-calendar-picker-indicator {
@@ -21,30 +33,37 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200/70 bg-white shadow-soft transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-2xl border border-slate-200/70 bg-white/90 shadow-soft backdrop-blur-md transition-all duration-300 dark:border-slate-800/90 dark:bg-slate-900/85;
+  }
+  .card-hover {
+    @apply card hover:-translate-y-1 hover:border-primary-200/80 hover:shadow-xl hover:shadow-primary-500/10 dark:hover:border-primary-500/30 dark:hover:shadow-black/40;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-900;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-900;
   }
   .btn-primary {
-    @apply btn bg-gradient-to-r from-primary-500 to-secondary-500 text-white shadow-glow hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary-500/30 active:translate-y-0;
+    @apply btn bg-gradient-to-r from-primary-500 via-primary-500 to-secondary-500 text-white shadow-glow hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary-500/35 active:translate-y-0;
+    background-size: 160% 100%;
+  }
+  .btn-primary:hover {
+    background-position: right center;
   }
   .btn-secondary {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
+    @apply btn border border-slate-200/90 bg-white/90 text-slate-700 backdrop-blur-sm hover:border-primary-200 hover:bg-primary-50/40 hover:text-primary-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-primary-500/40 dark:hover:bg-slate-800;
   }
   .btn-danger {
-    @apply btn bg-danger text-white hover:bg-red-600 hover:shadow-lg hover:shadow-red-500/30;
+    @apply btn bg-gradient-to-r from-danger to-rose-600 text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-500/30;
   }
   .btn-ghost {
-    @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+    @apply btn text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white;
   }
   .icon-btn {
-    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-all duration-200 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-all duration-200 hover:bg-slate-100/90 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 active:scale-95 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
   }
 
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-slate-400 transition-all duration-200 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100 dark:placeholder-slate-500;
+    @apply w-full rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 text-sm text-ink placeholder-slate-400 shadow-sm shadow-slate-200/30 transition-all duration-200 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100 dark:placeholder-slate-500 dark:shadow-none dark:focus:bg-slate-800;
   }
   .input-error {
     @apply border-danger focus:border-danger focus:ring-danger/15;
@@ -54,14 +73,49 @@
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-medium ring-1 ring-inset;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-medium ring-1 ring-inset transition-colors;
   }
 
   .page-title {
-    @apply text-2xl font-bold tracking-tight text-ink dark:text-white sm:text-3xl;
+    @apply bg-gradient-to-r from-ink to-slate-600 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent dark:from-white dark:to-slate-300 sm:text-3xl;
   }
   .page-subtitle {
     @apply mt-1 text-sm text-slate-500 dark:text-slate-400;
+  }
+
+  /* Subtle hero dot grid pattern */
+  .hero-pattern {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  /* Subtle dark-mode inner sheen on elevated cards */
+  .card {
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 8px 24px -8px rgba(15, 23, 42, 0.07);
+  }
+  .dark .card {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Subtle floating animation for decorative hero orbs */
+  .orb-float {
+    animation: orbFloat 9s ease-in-out infinite;
+  }
+  .orb-float-delayed {
+    animation: orbFloat 12s ease-in-out infinite reverse;
+  }
+}
+
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.06);
   }
 }
 

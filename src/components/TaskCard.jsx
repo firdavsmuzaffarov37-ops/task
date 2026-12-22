@@ -169,7 +169,7 @@ export default function TaskCard({ task, onEdit, variant = 'default', draggable 
       onDragEnd={onDragEnd}
       style={style}
       className={cn(
-        'card group relative animate-fade-up p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-200/70 dark:hover:shadow-black/30',
+        'card group relative animate-fade-up p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary-200/80 hover:shadow-xl hover:shadow-primary-500/10 dark:hover:border-primary-500/30 dark:hover:shadow-black/40',
         overdue && 'border-l-4 border-l-danger',
         draggable && 'cursor-grab active:cursor-grabbing',
         isDragging && 'rotate-1 opacity-40',

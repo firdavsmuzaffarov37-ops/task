@@ -4,6 +4,7 @@ import { useTasks } from '../context/TaskContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../components/Toast';
 import { useConfirm } from '../components/ConfirmDialog';
+import CameraModal from '../components/CameraModal';
 import { Avatar, Spinner } from '../components/ui';
 import { cn, resizeImage } from '../utils/helpers';
 
@@ -54,6 +55,7 @@ export default function Profile() {
   const [errorKeys, setErrorKeys] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const dirty = ['name', 'email', 'university', 'major', 'bio'].some((k) => (profile[k] || '') !== form[k]);
   const errors = errorKeys ? validate(form, t) : {};
@@ -126,18 +128,22 @@ export default function Profile() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Profile card */}
         <div className="card overflow-hidden">
-          <div className="relative h-28 bg-gradient-to-br from-primary-500 to-secondary-500">
-            <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/10" />
-            <div className="absolute bottom-2 left-8 h-12 w-12 rounded-full bg-white/10" />
+          <div className="relative h-32 bg-gradient-to-br from-indigo-600 via-primary-500 to-purple-600">
+            <div className="hero-pattern pointer-events-none absolute inset-0 opacity-25" />
+            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-fuchsia-400/25 blur-2xl" />
+            <div className="absolute bottom-2 left-8 h-14 w-14 rounded-full bg-sky-300/20 blur-xl" />
           </div>
           <div className="-mt-14 px-6 pb-6 text-center">
             <div className="relative mx-auto w-fit">
-              <Avatar src={profile.avatar} name={profile.name} size={112} className="ring-4" />
+              <div className="rounded-full bg-gradient-to-tr from-primary-500 via-secondary-500 to-pink-500 p-1 shadow-xl shadow-primary-500/25">
+                <Avatar src={profile.avatar} name={profile.name} size={108} className="ring-4 ring-white dark:ring-slate-900" />
+              </div>
               <button
-                onClick={() => fileRef.current?.click()}
+                onClick={() => setCameraOpen(true)}
                 disabled={uploading}
                 className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary-500 text-white shadow-lg ring-4 ring-white transition-transform hover:scale-110 dark:ring-slate-900"
-                aria-label={t('profilePage.changeAvatarAria')}
+                aria-label={t('profilePage.cameraTitle')}
+                title={t('profilePage.takePhoto')}
               >
                 {uploading ? <Spinner /> : <Camera size={16} />}
               </button>
@@ -152,7 +158,10 @@ export default function Profile() {
             )}
             {profile.bio && <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">{profile.bio}</p>}
 
-            <div className="mt-5 flex justify-center gap-2">
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <button onClick={() => setCameraOpen(true)} className="btn-primary py-2" disabled={uploading}>
+                <Camera size={15} /> {t('profilePage.takePhoto')}
+              </button>
               <button onClick={() => fileRef.current?.click()} className="btn-secondary py-2" disabled={uploading}>
                 <Upload size={15} /> {t('profilePage.changePhoto')}
               </button>
@@ -222,6 +231,16 @@ export default function Profile() {
           </div>
         </form>
       </div>
+
+      <CameraModal
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={(dataUrl) => {
+          updateProfile({ avatar: dataUrl });
+          toast(t('toasts.avatarUpdated'), 'success');
+        }}
+        onUploadFallback={() => fileRef.current?.click()}
+      />
     </div>
   );
 }

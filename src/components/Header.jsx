@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, BellOff, CalendarClock, Check, Globe, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { Bell, BellOff, CalendarClock, Check, Cloud, Globe, LogOut, Menu, Moon, Plus, Sun } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useToast } from './Toast';
 import { cn, getReminders } from '../utils/helpers';
 import SearchBar from './SearchBar';
 import { Avatar, Logo } from './ui';
@@ -13,6 +15,7 @@ const TITLE_KEYS = {
   '/add': 'nav.add',
   '/completed': 'nav.completed',
   '/profile': 'nav.profile',
+  '/admin': 'nav.admin',
   '/settings': 'nav.settings',
 };
 
@@ -152,15 +155,26 @@ function Reminders() {
 
 export default function Header({ onMenuClick }) {
   const { profile, isDark, toggleTheme } = useTasks();
+  const { user, isConfigured, signOut } = useAuth();
   const { t } = useLanguage();
+  const { toast } = useToast();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast(t('auth.signedOutToast'), 'info');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
   const pageTitle = TITLE_KEYS[pathname] ? t(TITLE_KEYS[pathname]) : 'TaskFlow';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
+    <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-white/75 backdrop-blur-xl transition-colors dark:border-slate-800/80 dark:bg-slate-950/75">
       <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:h-20 lg:px-8">
         <button onClick={onMenuClick} className="icon-btn -ml-2 lg:hidden" aria-label={t('common.openMenu')}>
           <Menu size={22} />
@@ -183,15 +197,37 @@ export default function Header({ onMenuClick }) {
           }}
         />
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <Link to="/add" className="btn-primary hidden px-3.5 sm:inline-flex">
             <Plus size={18} /> {t('common.newTask')}
           </Link>
-          <LanguageSwitcher />
-          <button onClick={toggleTheme} className="icon-btn" aria-label={isDark ? t('common.switchToLight') : t('common.switchToDark')}>
-            {isDark ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-          <Reminders />
+          <div className="flex items-center gap-0.5 rounded-2xl border border-slate-200/70 bg-white/80 p-1 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
+            <LanguageSwitcher />
+            <button onClick={toggleTheme} className="icon-btn h-9 w-9" aria-label={isDark ? t('common.switchToLight') : t('common.switchToDark')}>
+              {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <Reminders />
+          </div>
+          {isConfigured &&
+            (user ? (
+              <button
+                onClick={handleSignOut}
+                className="icon-btn"
+                aria-label={t('auth.signOut')}
+                title={`${t('auth.cloudSynced')} · ${user.email}`}
+              >
+                <LogOut size={19} />
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                title={t('auth.localMode')}
+              >
+                <Cloud size={16} className="text-primary-500" />
+                <span className="hidden sm:inline">{t('auth.signIn')}</span>
+              </Link>
+            ))}
           <Link to="/profile" className="ml-1 flex items-center gap-3 rounded-xl p-1 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 sm:pr-3" aria-label={t('nav.profile')}>
             <Avatar src={profile.avatar} name={profile.name} size={36} />
             <span className="hidden text-left xl:block">

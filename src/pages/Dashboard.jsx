@@ -139,9 +139,10 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-500 via-primary-500 to-secondary-500 p-6 text-white shadow-glow sm:p-8">
-        <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute -bottom-24 right-32 h-56 w-56 rounded-full bg-secondary-500/40 blur-3xl" />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-primary-500 to-purple-600 p-6 text-white shadow-2xl shadow-primary-500/25 sm:p-8">
+        <div className="hero-pattern pointer-events-none absolute inset-0 opacity-25" />
+        <div className="orb-float pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-fuchsia-400/30 blur-3xl" />
+        <div className="orb-float-delayed pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-sky-300/25 blur-3xl" />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">
@@ -169,7 +170,7 @@ export default function Dashboard() {
               </Link>
             </div>
           </div>
-          <div className="w-full rounded-2xl bg-white/15 p-4 backdrop-blur md:w-72">
+          <div className="w-full rounded-2xl border border-white/20 bg-white/15 p-5 shadow-lg backdrop-blur-md md:w-72">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium">{t('dashboard.todayProgress')}</span>
               <span className="font-bold">

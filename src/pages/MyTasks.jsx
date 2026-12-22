@@ -69,10 +69,11 @@ function Board({ tasks, onEdit }) {
                 drop(status, null);
               }}
               className={cn(
-                'flex min-h-[420px] flex-col rounded-2xl bg-slate-100/70 p-3 transition-all duration-200 dark:bg-slate-900/60',
+                'flex min-h-[420px] flex-col overflow-hidden rounded-2xl border border-slate-200/60 bg-slate-100/60 p-3 backdrop-blur-sm transition-all duration-200 dark:border-slate-800/80 dark:bg-slate-900/50',
                 isOver && `ring-2 ${ring} bg-primary-50/50 dark:bg-primary-500/5`,
               )}
             >
+              <div className={cn('-mx-3 -mt-3 mb-3 h-1', accent)} />
               <div className="mb-3 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
                   <span className={cn('h-2.5 w-2.5 rounded-full', accent)} />
