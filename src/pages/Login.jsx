@@ -44,7 +44,7 @@ export function AuthShell({ title, subtitle, children, footer }) {
 
         <div className="relative z-10 flex items-center gap-2 text-xs text-white/75">
           <Cloud size={15} />
-          <span>Supabase Cloud · {t('auth.cloudSynced')}</span>
+          <span>TaskFlow Cloud · {t('auth.cloudSynced')}</span>
         </div>
       </div>
 
