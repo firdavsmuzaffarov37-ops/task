@@ -116,7 +116,7 @@ export default function App() {
     <div className="min-h-screen">
       <Sidebar mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
 
-      <div className={cn('flex min-h-screen flex-col transition-[padding] duration-300', settings.sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64')}>
+      <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200', settings.sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-60')}>
         <Header onMenuClick={() => setMobileOpen(true)} />
         <main className="flex-1 px-4 py-6 pb-24 sm:px-6 sm:pb-8 lg:px-8 lg:py-8">
           <div key={location.pathname} className="mx-auto max-w-7xl animate-fade-up">
@@ -138,10 +138,10 @@ export default function App() {
       {location.pathname !== '/add' && (
         <Link
           to="/add"
-          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-secondary-500 text-white shadow-glow transition-transform hover:scale-105 active:scale-95 sm:hidden"
+          className="fixed bottom-5 right-5 z-30 flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-[#FAF9F6] shadow-elevated transition-transform hover:scale-105 active:scale-95 dark:bg-[#F3F1EC] dark:text-ink sm:hidden"
           aria-label={t('common.addNewTask')}
         >
-          <Plus size={26} />
+          <Plus size={22} />
         </Link>
       )}
 

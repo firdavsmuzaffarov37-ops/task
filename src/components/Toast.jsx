@@ -5,10 +5,10 @@ import { useLanguage } from '../context/LanguageContext';
 const ToastContext = createContext(null);
 
 const ICONS = {
-  success: { Icon: CheckCircle2, cls: 'text-success bg-green-50 dark:bg-green-500/10', bar: 'bg-success' },
-  error: { Icon: XCircle, cls: 'text-danger bg-red-50 dark:bg-red-500/10', bar: 'bg-danger' },
-  warning: { Icon: AlertTriangle, cls: 'text-warning bg-amber-50 dark:bg-amber-500/10', bar: 'bg-warning' },
-  info: { Icon: Info, cls: 'text-primary-500 bg-primary-50 dark:bg-primary-500/10', bar: 'bg-primary-500' },
+  success: { Icon: CheckCircle2, cls: 'text-success bg-[#ECF4F0] dark:bg-emerald-500/10', bar: 'bg-success' },
+  error: { Icon: XCircle, cls: 'text-danger bg-[#FCEEEB] dark:bg-red-500/10', bar: 'bg-danger' },
+  warning: { Icon: AlertTriangle, cls: 'text-warning bg-[#FAF3E6] dark:bg-amber-500/10', bar: 'bg-warning' },
+  info: { Icon: Info, cls: 'text-primary-600 bg-primary-50 dark:bg-primary-500/10 dark:text-primary-300', bar: 'bg-primary-500' },
 };
 
 export function ToastProvider({ children }) {
@@ -47,10 +47,10 @@ export function ToastProvider({ children }) {
             <div
               key={id}
               role="status"
-              className="pointer-events-auto relative flex w-full max-w-sm animate-slide-in items-start gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 pr-10 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900"
+              className="pointer-events-auto relative flex w-full max-w-sm animate-slide-in items-start gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 pr-9 shadow-elevated dark:border-white/10 dark:bg-slate-900"
             >
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${cls}`}>
-                <Icon size={18} />
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${cls}`}>
+                <Icon size={16} />
               </span>
               <div className="min-w-0 pt-0.5">
                 {title && <p className="text-sm font-semibold text-ink dark:text-white">{title}</p>}

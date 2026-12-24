@@ -7,33 +7,33 @@ export const PRIORITIES = ['Low', 'Medium', 'High'];
 export const STATUSES = ['To Do', 'In Progress', 'Completed'];
 
 export const CATEGORY_STYLES = {
-  Education: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/20',
-  Personal: 'bg-pink-50 text-pink-700 ring-pink-200 dark:bg-pink-500/10 dark:text-pink-300 dark:ring-pink-500/20',
-  Work: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/20',
-  Projects: 'bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-500/20',
-  Other: 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-500/10 dark:text-slate-300 dark:ring-slate-500/20',
+  Education: 'bg-[#EEF3F8] text-[#234E70] ring-[#D5E2EE] dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-400/20',
+  Personal: 'bg-[#FAF0EE] text-[#8E3B2E] ring-[#EED7D2] dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-400/20',
+  Work: 'bg-[#FAF3E6] text-[#85520E] ring-[#EDE0C4] dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/20',
+  Projects: 'bg-[#ECF4F0] text-[#23533D] ring-[#CFE3D8] dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20',
+  Other: 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10',
 };
 
 export const CATEGORY_DOT = {
-  Education: 'bg-sky-500',
-  Personal: 'bg-pink-500',
-  Work: 'bg-amber-500',
-  Projects: 'bg-violet-500',
+  Education: 'bg-[#2B6CB0]',
+  Personal: 'bg-[#BE4E26]',
+  Work: 'bg-[#B45309]',
+  Projects: 'bg-[#2D6A4F]',
   Other: 'bg-slate-400',
 };
 
 export const PRIORITY_STYLES = {
-  Low: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20',
-  Medium: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/20',
-  High: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20',
+  Low: 'bg-[#ECF4F0] text-[#23533D] ring-[#CFE3D8] dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20',
+  Medium: 'bg-[#FAF3E6] text-[#85520E] ring-[#EDE0C4] dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/20',
+  High: 'bg-[#FCEEEB] text-[#9E2A22] ring-[#F3D1CC] dark:bg-red-500/10 dark:text-red-300 dark:ring-red-400/20',
 };
 
-export const PRIORITY_COLORS = { Low: '#22C55E', Medium: '#F59E0B', High: '#EF4444' };
+export const PRIORITY_COLORS = { Low: '#2D6A4F', Medium: '#B45309', High: '#C1352B' };
 
 export const STATUS_STYLES = {
-  'To Do': 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-500/10 dark:text-slate-300 dark:ring-slate-500/20',
-  'In Progress': 'bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-500/20',
-  Completed: 'bg-green-50 text-green-700 ring-green-200 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/20',
+  'To Do': 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10',
+  'In Progress': 'bg-primary-50 text-primary-600 ring-primary-200 dark:bg-primary-500/10 dark:text-primary-300 dark:ring-primary-400/20',
+  Completed: 'bg-[#ECF4F0] text-[#23533D] ring-[#CFE3D8] dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20',
 };
 
 export const STATUS_DOT = {

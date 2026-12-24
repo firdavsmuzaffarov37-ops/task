@@ -22,6 +22,19 @@ const readAdminSession = () => {
   }
 };
 
+const isNetworkFetchError = (err) =>
+  err && typeof err.message === 'string' && /failed to fetch|networkerror|load failed/i.test(err.message);
+
+async function withNetworkRetry(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (!isNetworkFetchError(err)) throw err;
+    await new Promise((r) => setTimeout(r, 700));
+    return fn();
+  }
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [demoAdmin, setDemoAdmin] = useState(readAdminSession);
@@ -35,11 +48,16 @@ export function AuthProvider({ children }) {
     }
     let active = true;
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSession(data?.session || null);
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        setSession(data?.session || null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
@@ -54,9 +72,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signIn = useCallback(async (email, password) => {
-    const normalizedEmail = email.trim().toLowerCase();
+    const cleanEmail = email.trim();
+    const normalizedEmail = cleanEmail.toLowerCase();
 
-    // Demo admin shortcut (redirects straight to /admin)
+    // Admin shortcut (redirects straight to /admin)
     if (normalizedEmail === DEMO_ADMIN_EMAIL && password === DEMO_ADMIN_PASS) {
       try {
         window.localStorage.setItem(ADMIN_SESSION_KEY, '1');
@@ -67,21 +86,42 @@ export function AuthProvider({ children }) {
       return { user: DEMO_ADMIN_USER, isAdmin: true };
     }
 
-    if (!supabase) throw new Error('Supabase is not configured.');
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) throw error;
+    if (!supabase) throw new Error('Authentication service is not configured.');
+    const data = await withNetworkRetry(async () => {
+      const { data: res, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      if (error) throw error;
+      return res;
+    });
     const isAdmin = normalizedEmail === DEMO_ADMIN_EMAIL;
     return { ...data, isAdmin };
   }, []);
 
   const signUp = useCallback(async (email, password, name) => {
-    if (!supabase) throw new Error('Supabase is not configured.');
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { name } },
+    if (!supabase) throw new Error('Authentication service is not configured.');
+    const cleanEmail = email.trim();
+    const data = await withNetworkRetry(async () => {
+      const { data: res, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: { data: { name } },
+      });
+      if (error) throw error;
+      return res;
     });
-    if (error) throw error;
+
+    // Since DB auto-confirms email_confirmed_at on insert, sign in immediately if GoTrue didn't return a session
+    if (!data?.session) {
+      const signedIn = await withNetworkRetry(async () => {
+        const { data: loginRes, error: loginErr } = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
+        });
+        if (loginErr) throw loginErr;
+        return loginRes;
+      });
+      if (signedIn?.session) return signedIn;
+    }
+
     return data;
   }, []);
 
@@ -95,8 +135,8 @@ export function AuthProvider({ children }) {
       setDemoAdmin(false);
     }
     if (supabase && session) {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+      setSession(null);
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     }
   }, [demoAdmin, session]);
 
@@ -125,6 +165,15 @@ export function AuthProvider({ children }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function formatAuthError(err, t) {
+  const msg = err?.message || '';
+  if (/invalid login credentials/i.test(msg)) return t('auth.errInvalidCredentials');
+  if (/user already registered|already been registered/i.test(msg)) return t('auth.errAlreadyRegistered');
+  if (/at least 6 characters|password should be/i.test(msg)) return t('auth.errWeakPassword');
+  if (/failed to fetch|networkerror|load failed/i.test(msg)) return t('auth.syncError');
+  return msg || t('auth.syncError');
 }
 
 export function useAuth() {

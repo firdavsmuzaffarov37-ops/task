@@ -24,17 +24,17 @@ export default function Modal({ open, onClose, title, description, children, siz
 
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 animate-fade-in bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-ink/45 backdrop-blur-[2px]" onClick={onClose} />
       <div
         className={cn(
-          'relative max-h-[92vh] w-full animate-scale-in overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl scrollbar-thin dark:border-slate-800 dark:bg-slate-900 sm:rounded-3xl',
+          'relative max-h-[92vh] w-full animate-scale-in overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-elevated scrollbar-thin dark:border-white/10 dark:bg-slate-900 sm:rounded-xl',
           widths[size],
         )}
       >
         {(title || !hideClose) && (
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              {title && <h2 className="text-lg font-bold text-ink dark:text-white">{title}</h2>}
+              {title && <h2 className="font-display text-xl font-semibold tracking-tight text-ink dark:text-[#F3F1EC]">{title}</h2>}
               {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
             </div>
             {!hideClose && (

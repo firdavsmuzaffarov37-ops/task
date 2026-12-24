@@ -39,12 +39,12 @@ export default function AddTask() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="card p-5 sm:p-7 lg:col-span-2">
-          <div className="mb-6 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-secondary-500 text-white shadow-glow">
-              <Plus size={22} />
+          <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4 dark:border-white/[0.06]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-[#F3F1EC]">
+              <Plus size={18} />
             </span>
             <div>
-              <h2 className="font-bold text-ink dark:text-white">{t('addPage.detailsTitle')}</h2>
+              <h2 className="font-display text-base font-semibold text-ink dark:text-[#F3F1EC]">{t('addPage.detailsTitle')}</h2>
               <p className="text-xs text-slate-500">{t('addPage.detailsSubtitle')}</p>
             </div>
           </div>
@@ -53,10 +53,10 @@ export default function AddTask() {
 
         <aside className="space-y-6">
           <div className="card p-5">
-            <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-500">
-              <Sparkles size={14} /> {t('addPage.livePreview')}
+            <p className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-slate-500">
+              <Sparkles size={13} className="text-primary-500" /> {t('addPage.livePreview')}
             </p>
-            <div className="rounded-2xl border-2 border-dashed border-primary-200/80 bg-gradient-to-br from-primary-50/40 to-white p-4 dark:border-primary-500/30 dark:from-primary-500/5 dark:to-slate-900">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 dark:border-white/15 dark:bg-white/[0.02]">
               <h3 className="break-words font-semibold text-ink dark:text-white">{preview.title || t('addPage.previewTitle')}</h3>
               <p className="mt-1 line-clamp-2 break-words text-sm text-slate-500">{preview.description || t('addPage.previewDesc')}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -81,8 +81,8 @@ export default function AddTask() {
             <ul className="space-y-3">
               {tips.map((tip, i) => (
                 <li key={i} className="flex gap-3 text-sm text-slate-600 dark:text-slate-300">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-xs font-bold text-primary-600 dark:bg-primary-500/10 dark:text-primary-300">
-                    {i + 1}
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[11px] font-semibold text-ink dark:bg-white/[0.08] dark:text-[#F3F1EC]">
+                    0{i + 1}
                   </span>
                   {tip}
                 </li>
@@ -90,10 +90,10 @@ export default function AddTask() {
             </ul>
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-primary-500 to-secondary-500 p-5 text-white shadow-glow">
-            <p className="text-sm text-white/80">{t('addPage.currentlyHave')}</p>
-            <p className="mt-1 text-3xl font-bold">{stats.pending}</p>
-            <p className="text-sm text-white/80">{t('addPage.pendingCompleted', { completed: stats.completed })}</p>
+          <div className="rounded-xl bg-ink p-5 text-[#FAF9F6] shadow-soft dark:border dark:border-white/10 dark:bg-slate-900">
+            <p className="text-xs font-medium text-slate-300">{t('addPage.currentlyHave')}</p>
+            <p className="mt-1.5 font-mono text-3xl font-semibold tabular-nums">{stats.pending}</p>
+            <p className="mt-1 text-xs text-slate-400">{t('addPage.pendingCompleted', { completed: stats.completed })}</p>
           </div>
         </aside>
       </div>

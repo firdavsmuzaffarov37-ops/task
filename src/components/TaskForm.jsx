@@ -7,9 +7,9 @@ import { Spinner } from './ui';
 const CATEGORY_ICONS = { Education: GraduationCap, Personal: Heart, Work: Briefcase, Projects: FolderKanban, Other: Layers };
 
 const PRIORITY_ACTIVE = {
-  Low: 'border-success bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-300',
-  Medium: 'border-warning bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300',
-  High: 'border-danger bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300',
+  Low: 'border-success bg-[#ECF4F0] text-[#23533D] dark:bg-emerald-500/10 dark:text-emerald-300',
+  Medium: 'border-warning bg-[#FAF3E6] text-[#85520E] dark:bg-amber-500/10 dark:text-amber-300',
+  High: 'border-danger bg-[#FCEEEB] text-[#9E2A22] dark:bg-red-500/10 dark:text-red-300',
 };
 const PRIORITY_DOT = { Low: 'bg-success', Medium: 'bg-warning', High: 'bg-danger' };
 
@@ -142,10 +142,10 @@ export default function TaskForm({ initialValues = EMPTY_TASK, onSubmit, onCance
                 onClick={() => set('category', c)}
                 aria-pressed={active}
                 className={cn(
-                  'flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-medium transition-all duration-200',
+                  'flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors duration-150',
                   active
-                    ? 'border-primary-500 bg-primary-50 text-primary-600 shadow-sm dark:bg-primary-500/10 dark:text-primary-300'
-                    : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800',
+                    ? 'border-ink bg-slate-100 text-ink dark:border-[#F3F1EC] dark:bg-white/[0.08] dark:text-[#F3F1EC]'
+                    : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.04]',
                 )}
               >
                 <Icon size={16} /> <span className="truncate">{tCategory(c)}</span>
@@ -166,10 +166,10 @@ export default function TaskForm({ initialValues = EMPTY_TASK, onSubmit, onCance
                 onClick={() => set('priority', p)}
                 aria-pressed={values.priority === p}
                 className={cn(
-                  'flex items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-sm font-medium transition-all duration-200',
+                  'flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-sm font-medium transition-colors duration-150',
                   values.priority === p
                     ? PRIORITY_ACTIVE[p]
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800',
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.04]',
                 )}
               >
                 <span className={cn('h-2 w-2 shrink-0 rounded-full', PRIORITY_DOT[p])} /> <span className="truncate">{tPriority(p)}</span>

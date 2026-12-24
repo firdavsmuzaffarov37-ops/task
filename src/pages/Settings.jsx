@@ -26,12 +26,12 @@ function Section({ icon: Icon, title, description, children }) {
   return (
     <section className="card animate-fade-up p-5 sm:p-6">
       <div className="mb-5 flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-500 dark:bg-primary-500/10 dark:text-primary-300">
-          <Icon size={20} />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-[#F3F1EC]">
+          <Icon size={18} />
         </span>
         <div>
-          <h2 className="font-bold text-ink dark:text-white">{title}</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          <h2 className="font-display text-base font-semibold text-ink dark:text-[#F3F1EC]">{title}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
         </div>
       </div>
       <div className="divide-y divide-slate-100 dark:divide-slate-800">{children}</div>
@@ -178,13 +178,13 @@ export default function Settings() {
                   }}
                   aria-pressed={settings.theme === value}
                   className={cn(
-                    'group flex flex-col items-center gap-2 rounded-2xl border-2 p-4 text-sm font-medium transition-all duration-200',
+                    'flex flex-col items-center gap-2 rounded-xl border-[1.5px] p-3.5 text-xs font-semibold transition-colors duration-150',
                     settings.theme === value
-                      ? 'border-primary-500 bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-300'
-                      : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-600',
+                      ? 'border-ink bg-slate-50 text-ink dark:border-[#F3F1EC] dark:bg-white/[0.07] dark:text-[#F3F1EC]'
+                      : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/20',
                   )}
                 >
-                  <Icon size={22} className="transition-transform group-hover:scale-110" />
+                  <Icon size={19} />
                   {label}
                 </button>
               ))}
@@ -202,10 +202,10 @@ export default function Settings() {
                   onClick={() => setLanguage(item.code)}
                   aria-pressed={lang === item.code}
                   className={cn(
-                    'group flex flex-col items-center gap-1.5 rounded-2xl border-2 p-3 text-sm font-medium transition-all duration-200',
+                    'flex flex-col items-center gap-1.5 rounded-xl border-[1.5px] p-3 text-xs font-semibold transition-colors duration-150',
                     lang === item.code
-                      ? 'border-primary-500 bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-300'
-                      : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-600',
+                      ? 'border-ink bg-slate-50 text-ink dark:border-[#F3F1EC] dark:bg-white/[0.07] dark:text-[#F3F1EC]'
+                      : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/20',
                   )}
                 >
                   <span className="text-xl leading-none">{item.flag}</span>
@@ -218,7 +218,7 @@ export default function Settings() {
             <Toggle checked={settings.sidebarCollapsed} onChange={(v) => updateSettings({ sidebarCollapsed: v })} label={t('settingsPage.collapsedSidebar')} />
           </Row>
           <Row title={t('settingsPage.defaultView')} description={t('settingsPage.defaultViewDesc')}>
-            <div className="flex rounded-xl border border-slate-200 p-1 dark:border-slate-700">
+            <div className="flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-white/10 dark:bg-slate-900">
               {[
                 { v: 'list', icon: LayoutList, label: t('common.list') },
                 { v: 'board', icon: Columns3, label: t('common.board') },
@@ -227,11 +227,11 @@ export default function Settings() {
                   key={v}
                   onClick={() => updateSettings({ defaultView: v })}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
-                    settings.defaultView === v ? 'bg-primary-500 text-white' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white',
+                    'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all',
+                    settings.defaultView === v ? 'bg-white text-ink shadow-soft dark:bg-slate-800 dark:text-[#F3F1EC]' : 'text-slate-500 hover:text-ink dark:hover:text-white',
                   )}
                 >
-                  <Icon size={15} /> {label}
+                  <Icon size={14} /> {label}
                 </button>
               ))}
             </div>

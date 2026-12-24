@@ -128,28 +128,29 @@ export default function Profile() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Profile card */}
         <div className="card overflow-hidden">
-          <div className="relative h-32 bg-gradient-to-br from-indigo-600 via-primary-500 to-purple-600">
-            <div className="hero-pattern pointer-events-none absolute inset-0 opacity-25" />
-            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-fuchsia-400/25 blur-2xl" />
-            <div className="absolute bottom-2 left-8 h-14 w-14 rounded-full bg-sky-300/20 blur-xl" />
-          </div>
+          <div
+            className="relative h-28 border-b border-slate-200/80 bg-[#EAE6DD] dark:border-white/[0.07] dark:bg-[#22211E]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(24,24,22,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,24,22,0.04) 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+            }}
+          />
           <div className="-mt-14 px-6 pb-6 text-center">
             <div className="relative mx-auto w-fit">
-              <div className="rounded-full bg-gradient-to-tr from-primary-500 via-secondary-500 to-pink-500 p-1 shadow-xl shadow-primary-500/25">
-                <Avatar src={profile.avatar} name={profile.name} size={108} className="ring-4 ring-white dark:ring-slate-900" />
-              </div>
+              <Avatar src={profile.avatar} name={profile.name} size={104} className="ring-4 ring-white dark:ring-slate-900" />
               <button
                 onClick={() => setCameraOpen(true)}
                 disabled={uploading}
-                className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary-500 text-white shadow-lg ring-4 ring-white transition-transform hover:scale-110 dark:ring-slate-900"
+                className="absolute bottom-0.5 right-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[#FAF9F6] shadow-soft ring-4 ring-white transition-colors hover:bg-slate-800 dark:bg-[#F3F1EC] dark:text-ink dark:ring-slate-900"
                 aria-label={t('profilePage.cameraTitle')}
                 title={t('profilePage.takePhoto')}
               >
-                {uploading ? <Spinner /> : <Camera size={16} />}
+                {uploading ? <Spinner /> : <Camera size={15} />}
               </button>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
             </div>
-            <h2 className="mt-4 text-xl font-bold text-ink dark:text-white">{profile.name}</h2>
+            <h2 className="mt-4 font-display text-xl font-semibold text-ink dark:text-[#F3F1EC]">{profile.name}</h2>
             <p className="text-sm text-slate-500">{profile.email}</p>
             {(profile.major || profile.university) && (
               <p className="mt-1 text-xs text-slate-400">
@@ -178,9 +179,9 @@ export default function Profile() {
                 { label: t('common.done'), value: stats.completed, icon: CheckCircle2, cls: 'text-success' },
                 { label: t('common.pending'), value: stats.pending, icon: Clock, cls: 'text-warning' },
               ].map(({ label, value, icon: Icon, cls }) => (
-                <div key={label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-                  <Icon size={16} className={cn('mx-auto', cls)} />
-                  <p className="mt-1 text-lg font-bold text-ink dark:text-white">{value}</p>
+                <div key={label} className="rounded-lg border border-slate-100 bg-slate-50/70 p-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
+                  <Icon size={15} className={cn('mx-auto', cls)} />
+                  <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-ink dark:text-[#F3F1EC]">{value}</p>
                   <p className="truncate text-[11px] text-slate-500">{label}</p>
                 </div>
               ))}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, Cloud, Lock, Mail, User } from 'lucide-react';
 import Modal from './Modal';
-import { useAuth } from '../context/AuthContext';
+import { formatAuthError, useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from './Toast';
 import { Spinner } from './ui';
@@ -48,7 +48,7 @@ export default function AuthModal() {
         }
       }
     } catch (err) {
-      setError(err.message || t('auth.syncError'));
+      setError(formatAuthError(err, t));
     } finally {
       setSubmitting(false);
     }
@@ -60,9 +60,9 @@ export default function AuthModal() {
       onClose={closeAuthModal}
       size="sm"
       title={
-        <span className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-secondary-500 text-white">
-            <Cloud size={18} />
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-[#FAF9F6] dark:bg-[#F3F1EC] dark:text-ink">
+            <Cloud size={16} />
           </span>
           {mode === 'in' ? t('auth.signIn') : t('auth.signUp')}
         </span>

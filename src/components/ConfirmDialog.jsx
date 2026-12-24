@@ -38,13 +38,13 @@ export function ConfirmProvider({ children }) {
         {state && (
           <div className="text-center">
             <div
-              className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${
-                danger ? 'bg-red-50 text-danger dark:bg-red-500/10' : 'bg-amber-50 text-warning dark:bg-amber-500/10'
+              className={`mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl ${
+                danger ? 'bg-[#FCEEEB] text-danger dark:bg-red-500/10' : 'bg-[#FAF3E6] text-warning dark:bg-amber-500/10'
               }`}
             >
-              {danger ? <Trash2 size={26} /> : <AlertTriangle size={26} />}
+              {danger ? <Trash2 size={22} /> : <AlertTriangle size={22} />}
             </div>
-            <h3 className="text-lg font-bold text-ink dark:text-white">{state.title}</h3>
+            <h3 className="font-display text-xl font-semibold text-ink dark:text-[#F3F1EC]">{state.title}</h3>
             {state.message && <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{state.message}</p>}
             <div className="mt-6 grid grid-cols-2 gap-3">
               <button className="btn-secondary" onClick={() => close(false)}>

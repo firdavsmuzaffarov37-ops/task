@@ -88,7 +88,7 @@ export function TaskProvider({ children }) {
         if (!tasksErr && Array.isArray(taskRows)) {
           setTasks(taskRows.map(mapRowToTask));
         } else if (tasksErr) {
-          console.warn('Supabase tasks load failed:', tasksErr.message);
+          console.warn('Cloud tasks load failed:', tasksErr.message);
         }
 
         if (!profErr && profRow) {
@@ -113,7 +113,7 @@ export function TaskProvider({ children }) {
           await supabase.from('profiles').upsert({ id: user.id, ...initial, updated_at: new Date().toISOString() });
         }
       } catch (err) {
-        console.warn('Supabase hydration error:', err);
+        console.warn('Cloud hydration error:', err);
       } finally {
         if (!cancelled) setSyncing(false);
       }
@@ -164,7 +164,7 @@ export function TaskProvider({ children }) {
       setTasks((prev) => [task, ...prev]);
       if (isCloudUser) {
         supabase.from('tasks').insert(mapTaskToRow(task, user.id, 0)).then(({ error }) => {
-          if (error) console.warn('Supabase insert failed:', error.message);
+          if (error) console.warn('Cloud insert failed:', error.message);
         });
       }
       return task;
@@ -190,7 +190,7 @@ export function TaskProvider({ children }) {
       );
       if (isCloudUser && updated) {
         supabase.from('tasks').update(mapTaskToRow(updated, user.id)).eq('id', id).eq('user_id', user.id).then(({ error }) => {
-          if (error) console.warn('Supabase update failed:', error.message);
+          if (error) console.warn('Cloud update failed:', error.message);
         });
       }
     },
@@ -202,7 +202,7 @@ export function TaskProvider({ children }) {
       setTasks((prev) => prev.filter((t) => t.id !== id));
       if (isCloudUser) {
         supabase.from('tasks').delete().eq('id', id).eq('user_id', user.id).then(({ error }) => {
-          if (error) console.warn('Supabase delete failed:', error.message);
+          if (error) console.warn('Cloud delete failed:', error.message);
         });
       }
     },
@@ -213,13 +213,13 @@ export function TaskProvider({ children }) {
     (ids) => {
       const set = new Set(ids);
       setTasks((prev) => prev.filter((t) => !set.has(t.id)));
-      if (user && supabase && ids.length) {
+      if (isCloudUser && ids.length) {
         supabase.from('tasks').delete().in('id', ids).eq('user_id', user.id).then(({ error }) => {
-          if (error) console.warn('Supabase bulk delete failed:', error.message);
+          if (error) console.warn('Cloud bulk delete failed:', error.message);
         });
       }
     },
-    [setTasks, user],
+    [setTasks, user, isCloudUser],
   );
 
   const setTaskStatus = useCallback(
@@ -239,7 +239,7 @@ export function TaskProvider({ children }) {
           .eq('id', id)
           .eq('user_id', user.id)
           .then(({ error }) => {
-            if (error) console.warn('Supabase status update failed:', error.message);
+            if (error) console.warn('Cloud status update failed:', error.message);
           });
       }
     },
@@ -268,7 +268,7 @@ export function TaskProvider({ children }) {
         nextList = idx === -1 ? [...rest, moved] : [...rest.slice(0, idx), moved, ...rest.slice(idx)];
         return nextList;
       });
-      if (user && supabase && nextList) {
+      if (isCloudUser && nextList) {
         const movedTask = nextList.find((t) => t.id === id);
         if (movedTask) {
           supabase
@@ -277,12 +277,12 @@ export function TaskProvider({ children }) {
             .eq('id', id)
             .eq('user_id', user.id)
             .then(({ error }) => {
-              if (error) console.warn('Supabase move failed:', error.message);
+              if (error) console.warn('Cloud move failed:', error.message);
             });
         }
       }
     },
-    [setTasks, user],
+    [setTasks, user, isCloudUser],
   );
 
   const getTask = useCallback((id) => tasks.find((t) => t.id === id), [tasks]);
@@ -292,7 +292,7 @@ export function TaskProvider({ children }) {
     setTasks((prev) => prev.filter((t) => t.status !== 'Completed'));
     if (isCloudUser) {
       supabase.from('tasks').delete().eq('user_id', user.id).eq('status', 'Completed').then(({ error }) => {
-        if (error) console.warn('Supabase clearCompleted failed:', error.message);
+        if (error) console.warn('Cloud clearCompleted failed:', error.message);
       });
     }
   }, [setTasks, user, isCloudUser]);
@@ -301,30 +301,30 @@ export function TaskProvider({ children }) {
     (n = 100) => {
       const demo = generateDemoTasks(n);
       setTasks((prev) => [...demo, ...prev]);
-      if (user && supabase) {
+      if (isCloudUser) {
         supabase.from('tasks').insert(demo.map((t, i) => mapTaskToRow(t, user.id, i))).then(({ error }) => {
-          if (error) console.warn('Supabase demo insert failed:', error.message);
+          if (error) console.warn('Cloud demo insert failed:', error.message);
         });
       }
     },
-    [setTasks, user],
+    [setTasks, user, isCloudUser],
   );
 
   const importTasks = useCallback(
     (list) => {
       setTasks(list);
-      if (user && supabase) {
+      if (isCloudUser) {
         supabase
           .from('tasks')
           .delete()
           .eq('user_id', user.id)
           .then(() => supabase.from('tasks').insert(list.map((t, i) => mapTaskToRow(t, user.id, i))))
           .then((res) => {
-            if (res?.error) console.warn('Supabase import failed:', res.error.message);
+            if (res?.error) console.warn('Cloud import failed:', res.error.message);
           });
       }
     },
-    [setTasks, user],
+    [setTasks, user, isCloudUser],
   );
 
   const resetAll = useCallback(() => {
@@ -332,21 +332,21 @@ export function TaskProvider({ children }) {
     setTasks(seed);
     setProfile(DEFAULT_PROFILE);
     setSettings(DEFAULT_SETTINGS);
-    if (user && supabase) {
+    if (isCloudUser) {
       supabase
         .from('tasks')
         .delete()
         .eq('user_id', user.id)
         .then(() => supabase.from('tasks').insert(seed.map((t, i) => mapTaskToRow(t, user.id, i))))
-        .catch((err) => console.warn('Supabase reset failed:', err));
+        .catch((err) => console.warn('Cloud reset failed:', err));
     }
-  }, [setTasks, setProfile, setSettings, user]);
+  }, [setTasks, setProfile, setSettings, user, isCloudUser]);
 
   const clearAllTasks = useCallback(() => {
     setTasks([]);
     if (isCloudUser) {
       supabase.from('tasks').delete().eq('user_id', user.id).then(({ error }) => {
-        if (error) console.warn('Supabase clearAll failed:', error.message);
+        if (error) console.warn('Cloud clearAll failed:', error.message);
       });
     }
   }, [setTasks, user, isCloudUser]);
@@ -370,7 +370,7 @@ export function TaskProvider({ children }) {
               updated_at: new Date().toISOString(),
             })
             .then(({ error }) => {
-              if (error) console.warn('Supabase profile upsert failed:', error.message);
+              if (error) console.warn('Cloud profile upsert failed:', error.message);
             });
         }
         return next;

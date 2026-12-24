@@ -499,6 +499,9 @@ export const translations = {
       cloudSynced: 'Cloud synced',
       localMode: 'Local mode',
       syncError: 'Could not connect to server. Please try again.',
+      errInvalidCredentials: 'Incorrect email or password. If you are new, click "Create account".',
+      errAlreadyRegistered: 'This email is already registered. Please sign in instead.',
+      errWeakPassword: 'Password must be at least 6 characters.',
     },
   },
 
@@ -938,6 +941,9 @@ export const translations = {
       cloudSynced: 'Bulutda sinxron',
       localMode: 'Lokal rejim',
       syncError: 'Server bilan bog‘lanishda xatolik yuz berdi. Qayta urinib ko‘ring.',
+      errInvalidCredentials: 'Email yoki parol noto‘g‘ri. Akkauntingiz bo‘lmasa, «Ro‘yxatdan o‘tish» bo‘limiga o‘ting.',
+      errAlreadyRegistered: 'Bu email allaqachon ro‘yxatdan o‘tgan. «Kirish» sahifasidan foydalaning.',
+      errWeakPassword: 'Parol kamida 6 ta belgidan iborat bo‘lishi kerak.',
     },
   },
 
@@ -1377,6 +1383,9 @@ export const translations = {
       cloudSynced: 'Облако синхр.',
       localMode: 'Локально',
       syncError: 'Не удалось подключиться к серверу. Попробуйте снова.',
+      errInvalidCredentials: 'Неверный email или пароль. Если у вас нет аккаунта, нажмите «Регистрация».',
+      errAlreadyRegistered: 'Этот email уже зарегистрирован. Перейдите на страницу входа.',
+      errWeakPassword: 'Пароль должен содержать минимум 6 символов.',
     },
   },
 };

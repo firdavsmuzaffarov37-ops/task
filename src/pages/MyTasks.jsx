@@ -14,9 +14,9 @@ import { CATEGORIES, PRIORITIES, STATUSES, cn, filterAndSortTasks, filterTasks }
 const PAGE_SIZE = 12;
 
 const COLUMNS = [
-  { status: 'To Do', icon: ListTodo, accent: 'bg-slate-400', ring: 'ring-slate-300 dark:ring-slate-600' },
-  { status: 'In Progress', icon: CircleDot, accent: 'bg-primary-500', ring: 'ring-primary-300 dark:ring-primary-500/50' },
-  { status: 'Completed', icon: CheckCircle2, accent: 'bg-success', ring: 'ring-green-300 dark:ring-green-500/50' },
+  { status: 'To Do', icon: ListTodo, accent: 'bg-slate-400', ring: 'ring-slate-300 dark:ring-white/20' },
+  { status: 'In Progress', icon: CircleDot, accent: 'bg-primary-500', ring: 'ring-primary-300 dark:ring-primary-500/40' },
+  { status: 'Completed', icon: CheckCircle2, accent: 'bg-success', ring: 'ring-[#CFE3D8] dark:ring-emerald-500/40' },
 ];
 
 function Select({ value, onChange, options, label }) {
@@ -69,20 +69,19 @@ function Board({ tasks, onEdit }) {
                 drop(status, null);
               }}
               className={cn(
-                'flex min-h-[420px] flex-col overflow-hidden rounded-2xl border border-slate-200/60 bg-slate-100/60 p-3 backdrop-blur-sm transition-all duration-200 dark:border-slate-800/80 dark:bg-slate-900/50',
-                isOver && `ring-2 ${ring} bg-primary-50/50 dark:bg-primary-500/5`,
+                'flex min-h-[420px] flex-col rounded-xl border border-slate-200/80 bg-[#F0EEE8]/75 p-3 transition-colors duration-150 dark:border-white/[0.06] dark:bg-[#151513]',
+                isOver && `ring-2 ${ring}`,
               )}
             >
-              <div className={cn('-mx-3 -mt-3 mb-3 h-1', accent)} />
               <div className="mb-3 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
-                  <span className={cn('h-2.5 w-2.5 rounded-full', accent)} />
-                  <h3 className="text-sm font-bold text-ink dark:text-white">{tStatus(status)}</h3>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300">
+                  <span className={cn('h-2 w-2 rounded-full', accent)} />
+                  <h3 className="text-sm font-semibold text-ink dark:text-[#F3F1EC]">{tStatus(status)}</h3>
+                  <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-600 ring-1 ring-slate-200/80 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10">
                     {items.length}
                   </span>
                 </div>
-                <Icon size={16} className="text-slate-400" />
+                <Icon size={15} className="text-slate-400" />
               </div>
               <div className="flex flex-1 flex-col gap-3">
                 {items.map((task) => (
@@ -215,7 +214,7 @@ export default function MyTasks() {
           <p className="page-subtitle">{t('tasksPage.subtitle', { count: tasks.length })}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 dark:border-white/10 dark:bg-slate-900">
             {[
               { v: 'list', icon: LayoutList, label: t('common.list') },
               { v: 'board', icon: Columns3, label: t('common.board') },
@@ -224,17 +223,19 @@ export default function MyTasks() {
                 key={v}
                 onClick={() => updateSettings({ defaultView: v })}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
-                  view === v ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white',
+                  'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all',
+                  view === v
+                    ? 'bg-white text-ink shadow-soft dark:bg-slate-800 dark:text-[#F3F1EC]'
+                    : 'text-slate-500 hover:text-ink dark:text-slate-400 dark:hover:text-white',
                 )}
                 aria-pressed={view === v}
               >
-                <Icon size={16} /> {label}
+                <Icon size={15} /> {label}
               </button>
             ))}
           </div>
           <Link to="/add" className="btn-primary">
-            <Plus size={18} /> <span className="hidden sm:inline">{t('common.addTask')}</span>
+            <Plus size={16} /> <span className="hidden sm:inline">{t('common.addTask')}</span>
           </Link>
         </div>
       </div>

@@ -38,34 +38,33 @@ function NavItem({ item, collapsed, count, onNavigate, label }) {
       title={collapsed ? label : undefined}
       className={({ isActive }) =>
         cn(
-          'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200',
+          'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors duration-150',
           collapsed && 'justify-center px-0',
           isActive
-            ? 'bg-gradient-to-r from-primary-500/15 to-secondary-500/10 text-primary-600 shadow-sm ring-1 ring-inset ring-primary-500/20 dark:from-primary-500/20 dark:to-secondary-500/10 dark:text-primary-200 dark:ring-primary-400/25'
-            : 'text-slate-500 hover:bg-slate-100/90 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white',
+            ? 'bg-white font-semibold text-ink shadow-soft ring-1 ring-slate-200/90 dark:bg-white/[0.07] dark:text-[#F3F1EC] dark:ring-white/10'
+            : 'text-slate-600 hover:bg-black/[0.04] hover:text-ink dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-[#F3F1EC]',
         )
       }
     >
       {({ isActive }) => (
         <>
-          {isActive && (
-            <span className="absolute -left-4 top-1/2 h-7 w-1.5 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-primary-500 to-secondary-500" />
-          )}
-          <Icon size={20} className={cn('shrink-0 transition-transform duration-200 group-hover:scale-110', isActive && 'text-primary-500')} />
+          <Icon size={17} className={cn('shrink-0', isActive ? 'text-primary-500 dark:text-primary-400' : 'text-slate-500 dark:text-slate-400')} />
           {!collapsed && <span className="flex-1 truncate">{label}</span>}
           {!collapsed && count > 0 && (
             <span
               className={cn(
-                'rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                isActive ? 'bg-primary-500 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+                'rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums',
+                isActive
+                  ? 'bg-primary-50 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300'
+                  : 'bg-black/[0.05] text-slate-600 dark:bg-white/[0.06] dark:text-slate-300',
               )}
             >
               {count}
             </span>
           )}
-          {collapsed && count > 0 && <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-primary-500" />}
+          {collapsed && count > 0 && <span className="absolute right-2.5 top-2 h-1.5 w-1.5 rounded-full bg-primary-500" />}
           {collapsed && (
-            <span className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 dark:bg-slate-700">
+            <span className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg border border-slate-700 bg-ink px-2.5 py-1 text-xs font-medium text-[#FAF9F6] opacity-0 shadow-elevated transition-opacity group-hover:opacity-100">
               {label}
             </span>
           )}
@@ -82,17 +81,21 @@ function SidebarContent({ collapsed, onNavigate, onToggleCollapse, onClose, mobi
   const visibleItems = NAV_ITEMS.filter((item) => item.to !== '/admin' || isAdmin);
   return (
     <div className="flex h-full flex-col">
-      <div className={cn('flex h-20 items-center px-5', collapsed ? 'justify-center px-0' : 'justify-between')}>
+      <div className={cn('flex h-16 items-center border-b border-slate-200/80 px-4 dark:border-white/[0.07]', collapsed ? 'justify-center px-0' : 'justify-between')}>
         <Logo collapsed={collapsed} />
         {mobile && (
           <button onClick={onClose} className="icon-btn" aria-label={t('common.closeMenu')}>
-            <X size={20} />
+            <X size={18} />
           </button>
         )}
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-2 scrollbar-thin">
-        {!collapsed && <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('common.menu')}</p>}
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4 scrollbar-thin">
+        {!collapsed && (
+          <p className="mb-2 px-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">
+            {t('common.menu')}
+          </p>
+        )}
         {visibleItems.map((item) => (
           <NavItem
             key={item.to}
@@ -106,27 +109,26 @@ function SidebarContent({ collapsed, onNavigate, onToggleCollapse, onClose, mobi
       </nav>
 
       {!collapsed && (
-        <div className="relative mx-4 mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-primary-500 to-purple-600 p-4 text-white shadow-glow">
-          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-20" />
-          <div className="relative">
-            <p className="text-xs font-medium text-white/80">{t('common.overallProgress')}</p>
-            <p className="mt-1 text-2xl font-extrabold tabular-nums">{stats.productivity}%</p>
-            <ProgressBar value={stats.productivity} className="mt-2" trackClassName="bg-white/25" barClassName="bg-white" />
-            <p className="mt-2 text-xs text-white/80">
-              {t('common.tasksDone', { completed: stats.completed, total: stats.total })}
-            </p>
+        <div className="mx-3 mb-3 rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-soft dark:border-white/[0.07] dark:bg-white/[0.03]">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('common.overallProgress')}</p>
+            <p className="font-mono text-lg font-semibold tabular-nums text-ink dark:text-[#F3F1EC]">{stats.productivity}%</p>
           </div>
+          <ProgressBar value={stats.productivity} size="xs" className="mt-2.5" trackClassName="bg-slate-100 dark:bg-white/10" barClassName="bg-primary-500" />
+          <p className="mt-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            {t('common.tasksDone', { completed: stats.completed, total: stats.total })}
+          </p>
         </div>
       )}
 
       {!mobile && (
-        <div className="border-t border-slate-200/70 p-4 dark:border-slate-800">
+        <div className="border-t border-slate-200/80 p-3 dark:border-white/[0.07]">
           <button
             onClick={onToggleCollapse}
-            className={cn('btn-ghost w-full', collapsed && 'px-0')}
+            className={cn('btn-ghost w-full py-2 text-xs', collapsed && 'px-0')}
             aria-label={collapsed ? t('common.expandSidebar') : t('common.collapseSidebar')}
           >
-            {collapsed ? <ChevronsRight size={18} /> : <><ChevronsLeft size={18} /> {t('common.collapse')}</>}
+            {collapsed ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} /> {t('common.collapse')}</>}
           </button>
         </div>
       )}
@@ -143,8 +145,8 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
       {/* Desktop / tablet sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200/70 bg-white transition-[width] duration-300 dark:border-slate-800 dark:bg-slate-900 lg:block',
-          collapsed ? 'w-20' : 'w-64',
+          'fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200/90 bg-sidebar transition-[width] duration-200 dark:border-white/[0.07] dark:bg-[#151513] lg:block',
+          collapsed ? 'w-[72px]' : 'w-60',
         )}
       >
         <SidebarContent collapsed={collapsed} onToggleCollapse={() => updateSettings({ sidebarCollapsed: !collapsed })} />
@@ -153,12 +155,12 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
       {/* Mobile drawer */}
       <div className={cn('fixed inset-0 z-50 lg:hidden', mobileOpen ? 'pointer-events-auto' : 'pointer-events-none')}>
         <div
-          className={cn('absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity duration-300', mobileOpen ? 'opacity-100' : 'opacity-0')}
+          className={cn('absolute inset-0 bg-ink/45 backdrop-blur-[2px] transition-opacity duration-200', mobileOpen ? 'opacity-100' : 'opacity-0')}
           onClick={onMobileClose}
         />
         <aside
           className={cn(
-            'absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-2xl transition-transform duration-300 dark:bg-slate-900',
+            'absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-slate-200 bg-sidebar shadow-elevated transition-transform duration-200 dark:border-white/[0.07] dark:bg-[#151513]',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >

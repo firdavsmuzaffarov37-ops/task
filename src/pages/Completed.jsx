@@ -64,9 +64,9 @@ export default function Completed() {
         <StatCard title={t('completedPage.statCompleted')} value={completed.length} icon={Trophy} tone="success" hint={t('completedPage.statOutOf', { total: stats.total })} />
         <StatCard title={t('completedPage.statWeek')} value={thisWeek} icon={TrendingUp} tone="primary" hint={t('completedPage.statWeekHint')} delay={60} />
         <div className="card animate-fade-up p-5" style={{ animationDelay: '120ms' }}>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t('completedPage.statRate')}</p>
-          <p className="mt-2 text-3xl font-bold text-ink dark:text-white">{stats.productivity}%</p>
-          <ProgressBar value={stats.productivity} className="mt-4" barClassName="bg-gradient-to-r from-green-400 to-emerald-500" />
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('completedPage.statRate')}</p>
+          <p className="mt-2.5 font-mono text-[28px] font-semibold leading-none tabular-nums text-ink dark:text-[#F3F1EC]">{stats.productivity}%</p>
+          <ProgressBar value={stats.productivity} size="xs" className="mt-4" barClassName="bg-success" />
         </div>
       </div>
 
@@ -79,10 +79,10 @@ export default function Completed() {
                 key={c}
                 onClick={() => setCategory(c)}
                 className={cn(
-                  'whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition-all',
+                  'whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
                   category === c
-                    ? 'bg-primary-500 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                    ? 'bg-ink text-[#FAF9F6] dark:bg-[#F3F1EC] dark:text-ink'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/10',
                 )}
               >
                 {c === 'All' ? t('common.all') : tCategory(c)}

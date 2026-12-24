@@ -1,16 +1,29 @@
 import { getInitials, cn } from '../utils/helpers';
 
-export function Logo({ collapsed = false }) {
+export function Logo({ collapsed = false, inverted = false }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-secondary-500 shadow-glow">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <div
+        className={cn(
+          'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+          inverted
+            ? 'bg-[#F3F1EC] text-ink'
+            : 'bg-ink text-[#FAF9F6] dark:bg-[#F3F1EC] dark:text-ink',
+        )}
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
+        <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary-500" />
       </div>
       {!collapsed && (
-        <span className="text-xl font-extrabold tracking-tight text-ink dark:text-white">
-          Task<span className="bg-gradient-to-r from-primary-500 to-secondary-500 bg-clip-text text-transparent">Flow</span>
+        <span
+          className={cn(
+            'font-display text-[20px] font-semibold tracking-tight',
+            inverted ? 'text-[#F3F1EC]' : 'text-ink dark:text-[#F3F1EC]',
+          )}
+        >
+          TaskFlow
         </span>
       )}
     </div>
@@ -18,15 +31,22 @@ export function Logo({ collapsed = false }) {
 }
 
 export function Avatar({ src, name, size = 40, className = '' }) {
-  const style = { width: size, height: size, fontSize: Math.max(12, size * 0.38) };
+  const style = { width: size, height: size, fontSize: Math.max(12, size * 0.36) };
   if (src) {
-    return <img src={src} alt={name} style={style} className={cn('shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-slate-900', className)} />;
+    return (
+      <img
+        src={src}
+        alt={name}
+        style={style}
+        className={cn('shrink-0 rounded-full object-cover ring-1 ring-slate-300/80 dark:ring-white/15', className)}
+      />
+    );
   }
   return (
     <div
       style={style}
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 font-bold text-white ring-2 ring-white dark:ring-slate-900',
+        'flex shrink-0 items-center justify-center rounded-full bg-slate-200/90 font-semibold text-ink ring-1 ring-slate-300/80 dark:bg-slate-800 dark:text-[#F3F1EC] dark:ring-white/10',
         className,
       )}
       aria-label={name}

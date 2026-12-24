@@ -140,8 +140,12 @@ export default function Admin() {
     }
   };
 
-  const axis = { stroke: isDark ? '#64748B' : '#94A3B8', fontSize: 12 };
-  const grid = isDark ? '#1E293B' : '#F1F5F9';
+  const axis = {
+    stroke: isDark ? '#736E65' : '#8A847A',
+    fontSize: 11,
+    fontFamily: '"JetBrains Mono", monospace',
+  };
+  const grid = isDark ? '#242320' : '#ECE9E1';
 
   const tabs = [
     { id: 'overview', label: t('adminPage.tabOverview'), icon: BarChart3 },
@@ -163,25 +167,25 @@ export default function Admin() {
         </div>
 
         {/* Segmented tabs */}
-        <div className="flex w-fit rounded-2xl border border-slate-200/80 bg-white/80 p-1 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
+        <div className="flex w-fit rounded-lg border border-slate-200/90 bg-slate-100/80 p-0.5 dark:border-white/10 dark:bg-slate-900">
           {tabs.map(({ id, label, icon: Icon, count }) => (
             <button
               key={id}
               onClick={() => setTab(id)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-all',
+                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all',
                 tab === id
-                  ? 'bg-gradient-to-r from-primary-500 to-secondary-500 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+                  ? 'bg-ink text-[#FAF9F6] shadow-soft dark:bg-[#F3F1EC] dark:text-ink'
+                  : 'text-slate-600 hover:text-ink dark:text-slate-400 dark:hover:text-white',
               )}
             >
-              <Icon size={16} />
+              <Icon size={15} />
               <span className="hidden sm:inline">{label}</span>
               {count !== undefined && (
                 <span
                   className={cn(
-                    'rounded-full px-1.5 py-0.5 text-[11px] font-semibold',
-                    tab === id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+                    'rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold',
+                    tab === id ? 'bg-white/20 text-current dark:bg-black/10' : 'bg-white text-slate-600 dark:bg-white/10 dark:text-slate-300',
                   )}
                 >
                   {count}
@@ -241,14 +245,14 @@ export default function Admin() {
                   <YAxis allowDecimals={false} tickLine={false} axisLine={false} {...axis} />
                   <Tooltip
                     contentStyle={{
-                      background: isDark ? '#1E293B' : '#FFFFFF',
-                      border: isDark ? '1px solid #334155' : '1px solid #E2E8F0',
-                      borderRadius: '12px',
+                      background: isDark ? '#191816' : '#FFFFFF',
+                      border: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid #E5E2DA',
+                      borderRadius: '8px',
                       fontSize: '12px',
                     }}
                   />
-                  <Bar dataKey="total" name={t('dashboard.chartTotal')} fill="#8B5CF6" fillOpacity={0.35} radius={[8, 8, 0, 0]} maxBarSize={36} />
-                  <Bar dataKey="completed" name={t('dashboard.chartCompleted')} fill="#6366F1" radius={[8, 8, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="total" name={t('dashboard.chartTotal')} fill={isDark ? '#3A3833' : '#DCD8CE'} radius={[4, 4, 0, 0]} maxBarSize={32} />
+                  <Bar dataKey="completed" name={t('dashboard.chartCompleted')} fill="#BE4E26" radius={[4, 4, 0, 0]} maxBarSize={32} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -342,7 +346,7 @@ export default function Admin() {
                             ))}
                           </select>
                         </td>
-                        <td className={cn('px-4 py-3.5 text-xs font-medium', late ? 'text-danger' : 'text-slate-500 dark:text-slate-400')}>
+                        <td className={cn('px-4 py-3.5 font-mono text-xs font-medium', late ? 'text-danger' : 'text-slate-500 dark:text-slate-400')}>
                           {task.dueDate ? formatDate(task.dueDate) : '—'}
                         </td>
                         <td className="px-5 py-3.5 text-right">

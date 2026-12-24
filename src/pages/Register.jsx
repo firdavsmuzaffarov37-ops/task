@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { formatAuthError, useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../components/Toast';
 import { Spinner } from '../components/ui';
@@ -41,7 +41,7 @@ export default function Register() {
         setInfo(t('auth.checkEmail'));
       }
     } catch (err) {
-      setError(err.message || t('auth.syncError'));
+      setError(formatAuthError(err, t));
     } finally {
       setSubmitting(false);
     }
@@ -66,7 +66,7 @@ export default function Register() {
             {t('auth.nameLabel')}
           </label>
           <div className="relative">
-            <User size={17} className="pointer-events-none absolute left-3.5 top-3 text-slate-400" />
+            <User size={16} className="pointer-events-none absolute left-3.5 top-2.5 text-slate-400" />
             <input
               id="reg-name"
               type="text"
@@ -85,7 +85,7 @@ export default function Register() {
             {t('auth.emailLabel')}
           </label>
           <div className="relative">
-            <Mail size={17} className="pointer-events-none absolute left-3.5 top-3 text-slate-400" />
+            <Mail size={16} className="pointer-events-none absolute left-3.5 top-2.5 text-slate-400" />
             <input
               id="reg-email"
               type="email"
@@ -104,7 +104,7 @@ export default function Register() {
             {t('auth.passwordLabel')}
           </label>
           <div className="relative">
-            <Lock size={17} className="pointer-events-none absolute left-3.5 top-3 text-slate-400" />
+            <Lock size={16} className="pointer-events-none absolute left-3.5 top-2.5 text-slate-400" />
             <input
               id="reg-password"
               type={showPw ? 'text' : 'password'}
@@ -119,7 +119,7 @@ export default function Register() {
             <button
               type="button"
               onClick={() => setShowPw((s) => !s)}
-              className="absolute right-2.5 top-2.5 rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="absolute right-2.5 top-2 rounded-md p-1 text-slate-400 hover:text-ink dark:hover:text-slate-200"
               aria-label={showPw ? 'Hide password' : 'Show password'}
             >
               {showPw ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -128,12 +128,12 @@ export default function Register() {
         </div>
 
         {error && (
-          <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-xs font-medium text-danger dark:bg-red-500/10">
+          <p className="flex items-start gap-2 rounded-lg border border-[#F3D1CC] bg-[#FCEEEB] p-3 text-xs font-medium text-danger dark:border-red-500/20 dark:bg-red-500/10">
             <AlertCircle size={15} className="mt-0.5 shrink-0" /> {error}
           </p>
         )}
         {info && (
-          <p className="flex items-start gap-2 rounded-xl bg-green-50 p-3 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-300">
+          <p className="flex items-start gap-2 rounded-lg border border-[#CFE3D8] bg-[#ECF4F0] p-3 text-xs font-medium text-[#23533D] dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
             <CheckCircle2 size={15} className="mt-0.5 shrink-0" /> {info}
           </p>
         )}
