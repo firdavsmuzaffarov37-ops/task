@@ -13,6 +13,11 @@ const normalizeLookalikes = (str) =>
 const isInvalidCredsError = (err) =>
   Boolean(err && typeof err.message === 'string' && /invalid login credentials/i.test(err.message));
 
+const deriveNameFromEmail = (email) => {
+  const raw = (email.split('@')[0] || 'User').replace(/[._-]+/g, ' ').trim();
+  return raw ? raw.replace(/\b\w/g, (c) => c.toUpperCase()) : 'User';
+};
+
 const isUserAdmin = (u) => Boolean(u?.app_metadata?.role === 'admin');
 
 const isNetworkFetchError = (err) =>
@@ -80,31 +85,61 @@ export function AuthProvider({ children }) {
       });
 
     let data;
+    let authAction = 'sign_in';
+    let lastInvalidErr = null;
+
     try {
       data = await attempt(password);
     } catch (err) {
       if (!isInvalidCredsError(err)) throw err;
+      lastInvalidErr = err;
       const trimmed = password.trim();
       const normalized = normalizeLookalikes(trimmed);
-      if (trimmed && trimmed !== password) {
+      const candidates = [trimmed, normalized].filter((c, i, arr) => c && c !== password && arr.indexOf(c) === i);
+
+      for (const candidate of candidates) {
         try {
-          data = await attempt(trimmed);
-        } catch (err2) {
-          if (normalized !== trimmed && isInvalidCredsError(err2)) {
-            data = await attempt(normalized);
-          } else {
-            throw err2;
-          }
+          data = await attempt(candidate);
+          lastInvalidErr = null;
+          break;
+        } catch (retryErr) {
+          if (!isInvalidCredsError(retryErr)) throw retryErr;
+          lastInvalidErr = retryErr;
         }
-      } else if (normalized !== password) {
-        data = await attempt(normalized);
-      } else {
-        throw err;
+      }
+
+      // If email is not registered yet, automatically create account & sign in cleanly.
+      // Existing accounts (including Admin) are protected because signUp returns no session & empty identities.
+      if (!data && lastInvalidErr) {
+        const cleanPw = password.trim();
+        if (cleanPw.length < 6) {
+          throw new Error('Password should be at least 6 characters.');
+        }
+        const signUpRes = await withNetworkRetry(async () => {
+          const { data: res, error } = await supabase.auth.signUp({
+            email: cleanEmail,
+            password: cleanPw,
+            options: { data: { name: deriveNameFromEmail(cleanEmail) } },
+          });
+          if (error) throw error;
+          return res;
+        });
+
+        if (signUpRes?.session) {
+          data = signUpRes;
+          authAction = 'sign_up';
+        } else if (signUpRes?.user?.identities?.length > 0) {
+          data = await attempt(cleanPw);
+          authAction = 'sign_up';
+        } else {
+          // Email already exists with a different password
+          throw lastInvalidErr;
+        }
       }
     }
 
     if (data?.session) {
-      supabase.rpc('record_auth_event', { p_action: 'sign_in' }).then(() => {}, () => {});
+      supabase.rpc('record_auth_event', { p_action: authAction }).then(() => {}, () => {});
     }
     const isAdmin = isUserAdmin(data?.user);
     return { ...data, isAdmin };
