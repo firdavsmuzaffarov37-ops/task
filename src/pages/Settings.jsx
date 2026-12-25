@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
   Bell,
   Database,
@@ -13,13 +13,11 @@ import {
   Sun,
   Trash2,
   Upload,
-  Wand2,
 } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../components/Toast';
 import { useConfirm } from '../components/ConfirmDialog';
-import { Spinner } from '../components/ui';
 import { CATEGORIES, PRIORITIES, STATUSES, cn } from '../utils/helpers';
 
 function Section({ icon: Icon, title, description, children }) {
@@ -76,12 +74,11 @@ const isValidTask = (x) =>
   typeof x.createdAt === 'string';
 
 export default function Settings() {
-  const { settings, updateSettings, tasks, stats, profile, addDemoTasks, clearCompleted, clearAllTasks, importTasks, resetAll } = useTasks();
+  const { settings, updateSettings, tasks, stats, profile, clearCompleted, clearAllTasks, importTasks, resetAll } = useTasks();
   const { lang, languages, setLanguage, t } = useLanguage();
   const { toast } = useToast();
   const confirm = useConfirm();
   const fileRef = useRef(null);
-  const [generating, setGenerating] = useState(false);
 
   const storageKB = (() => {
     try {
@@ -140,14 +137,6 @@ export default function Settings() {
       }
     };
     reader.readAsText(file);
-  };
-
-  const generateDemo = async () => {
-    setGenerating(true);
-    await new Promise((r) => setTimeout(r, 400));
-    addDemoTasks(100);
-    setGenerating(false);
-    toast(t('toasts.demoAdded'), 'success', { title: t('toasts.demoTitle') });
   };
 
   const danger = async (opts, action, msg) => {
@@ -289,11 +278,6 @@ export default function Settings() {
             <Upload size={15} /> {t('settingsPage.importBtn')}
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={importData} />
-        </Row>
-        <Row title={t('settingsPage.demoTitle')} description={t('settingsPage.demoDesc')}>
-          <button onClick={generateDemo} className="btn-secondary py-2" disabled={generating}>
-            {generating ? <Spinner /> : <Wand2 size={15} />} {t('settingsPage.demoBtn')}
-          </button>
         </Row>
         <Row title={t('settingsPage.clearCompletedTitle')} description={t('settingsPage.clearCompletedDesc', { count: stats.completed })}>
           <button

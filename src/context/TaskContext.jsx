@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import useLocalStorage from '../hooks/useLocalStorage';
-import { computeStats, generateDemoTasks, generateId, getSeedTasks } from '../utils/helpers';
+import { computeStats, generateId } from '../utils/helpers';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 
@@ -347,22 +347,6 @@ export function TaskProvider({ children }) {
     }
   }, [setTasks, user, isCloudUser]);
 
-  const addDemoTasks = useCallback(
-    (n = 100) => {
-      const demo = generateDemoTasks(n);
-      setTasks((prev) => [...demo, ...prev]);
-      if (isCloudUser) {
-        supabase
-          .from('tasks')
-          .insert(demo.map((t, i) => mapTaskToRow(t, user.id, i)))
-          .then(({ error }) => {
-            if (error) console.warn('Cloud demo insert failed:', error.message);
-          });
-      }
-    },
-    [setTasks, user, isCloudUser],
-  );
-
   const importTasks = useCallback(
     (list) => {
       // Assign fresh UUIDs so imported backups never clash with existing primary keys
@@ -389,8 +373,7 @@ export function TaskProvider({ children }) {
   );
 
   const resetAll = useCallback(() => {
-    const seed = getSeedTasks();
-    setTasks(seed);
+    setTasks([]);
     if (isAdmin) {
       setAdminProfile({ ...ADMIN_DEFAULT_PROFILE, email: user?.email || '' });
     } else {
@@ -406,8 +389,9 @@ export function TaskProvider({ children }) {
         .from('tasks')
         .delete()
         .eq('user_id', user.id)
-        .then(() => supabase.from('tasks').insert(seed.map((t, i) => mapTaskToRow(t, user.id, i))))
-        .catch((err) => console.warn('Cloud reset failed:', err));
+        .then(({ error }) => {
+          if (error) console.warn('Cloud reset failed:', error.message);
+        });
     }
   }, [isAdmin, setTasks, setAdminProfile, setUserProfile, setSettings, user, isCloudUser]);
 
@@ -466,7 +450,6 @@ export function TaskProvider({ children }) {
       moveTask,
       getTask,
       clearCompleted,
-      addDemoTasks,
       importTasks,
       clearAllTasks,
       resetAll,
@@ -477,7 +460,7 @@ export function TaskProvider({ children }) {
       isDark,
       toggleTheme,
     }),
-    [tasks, stats, syncing, addTask, updateTask, deleteTask, deleteTasks, setTaskStatus, toggleComplete, moveTask, getTask, clearCompleted, addDemoTasks, importTasks, clearAllTasks, resetAll, profile, updateProfile, settings, updateSettings, isDark, toggleTheme],
+    [tasks, stats, syncing, addTask, updateTask, deleteTask, deleteTasks, setTaskStatus, toggleComplete, moveTask, getTask, clearCompleted, importTasks, clearAllTasks, resetAll, profile, updateProfile, settings, updateSettings, isDark, toggleTheme],
   );
 
   return <TaskContext.Provider value={value}>{children}</TaskContext.Provider>;

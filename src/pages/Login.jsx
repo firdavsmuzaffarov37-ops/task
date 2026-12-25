@@ -145,7 +145,10 @@ export default function Login() {
               className="input pl-10"
               placeholder={t('auth.emailPlaceholder')}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError('');
+              }}
               required
             />
           </div>
@@ -164,7 +167,10 @@ export default function Login() {
               className="input pl-10 pr-10"
               placeholder={t('auth.passwordPlaceholder')}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError('');
+              }}
               required
             />
             <button

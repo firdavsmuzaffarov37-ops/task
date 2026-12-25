@@ -25,7 +25,6 @@ import {
   User,
   UserPlus,
   Users,
-  Wand2,
 } from 'lucide-react';
 import {
   Area,
@@ -48,7 +47,7 @@ import StatCard from '../components/StatCard';
 import SearchBar from '../components/SearchBar';
 import Modal from '../components/Modal';
 import ProgressBar from '../components/ProgressBar';
-import { Avatar, Badge, Logo, Spinner } from '../components/ui';
+import { Avatar, Badge, Logo } from '../components/ui';
 import Profile from './Profile';
 import {
   CATEGORY_DOT,
@@ -57,7 +56,6 @@ import {
   STATUSES,
   cn,
   computeStats,
-  generateDemoTasks,
   getCategoryData,
   isOverdue,
 } from '../utils/helpers';
@@ -198,7 +196,6 @@ export default function Admin() {
     profile,
     isDark,
     toggleTheme,
-    addDemoTasks,
     clearCompleted,
     setTaskStatus,
     deleteTask,
@@ -220,7 +217,6 @@ export default function Admin() {
   const [cloudTasks, setCloudTasks] = useState(null);
   const [activityLogs, setActivityLogs] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   const isCloudAdmin = Boolean(isConfigured && user && supabase);
 
@@ -651,41 +647,6 @@ export default function Admin() {
     });
     downloadCsv(`taskflow-activity-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
     toast(t('adminPage.csvExported', { count: rows.length }), 'success', { title: t('adminPage.csvExportTitle') });
-  };
-
-  const handleDemo = async () => {
-    setBusy(true);
-    try {
-      if (isCloudAdmin && user) {
-        const demo = generateDemoTasks(100);
-        const rows = demo.map((d, i) => ({
-          id: d.id,
-          user_id: user.id,
-          title: d.title,
-          description: d.description || '',
-          category: d.category,
-          priority: d.priority,
-          status: d.status,
-          due_date: d.dueDate || null,
-          position: i,
-          completed_at: d.completedAt || null,
-          created_at: d.createdAt,
-          updated_at: d.updatedAt || new Date().toISOString(),
-        }));
-        const { error } = await supabase.from('tasks').insert(rows);
-        if (error) {
-          toast(error.message, 'error');
-          return;
-        }
-        await loadPlatformData();
-      } else {
-        await new Promise((r) => setTimeout(r, 350));
-        addDemoTasks(100);
-      }
-      toast(t('toasts.demoAdded'), 'success', { title: t('toasts.demoTitle') });
-    } finally {
-      setBusy(false);
-    }
   };
 
   const handleClearCompleted = async () => {
@@ -1164,9 +1125,6 @@ export default function Admin() {
                   </button>
                   <button onClick={handleExportJson} className="btn-secondary w-full justify-start">
                     <Download size={16} /> {t('settingsPage.exportBtn')}
-                  </button>
-                  <button onClick={handleDemo} disabled={busy} className="btn-secondary w-full justify-start">
-                    {busy ? <Spinner /> : <Wand2 size={16} />} {t('settingsPage.demoBtn')}
                   </button>
                   <button
                     onClick={handleClearCompleted}

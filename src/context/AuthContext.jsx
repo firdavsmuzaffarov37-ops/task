@@ -3,6 +3,16 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
+const CYRILLIC_LOOKALIKES = {
+  а: 'a', А: 'A', е: 'e', Е: 'E', о: 'o', О: 'O',
+  р: 'p', Р: 'P', с: 'c', С: 'C', х: 'x', Х: 'X',
+};
+const normalizeLookalikes = (str) =>
+  str.replace(/[аАеЕоОрРсСхХ]/g, (ch) => CYRILLIC_LOOKALIKES[ch] || ch);
+
+const isInvalidCredsError = (err) =>
+  Boolean(err && typeof err.message === 'string' && /invalid login credentials/i.test(err.message));
+
 const isUserAdmin = (u) => Boolean(u?.app_metadata?.role === 'admin');
 
 const isNetworkFetchError = (err) =>
@@ -60,12 +70,39 @@ export function AuthProvider({ children }) {
 
   const signIn = useCallback(async (email, password) => {
     if (!supabase) throw new Error('Authentication service is not configured.');
-    const cleanEmail = email.trim();
-    const data = await withNetworkRetry(async () => {
-      const { data: res, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-      if (error) throw error;
-      return res;
-    });
+    const cleanEmail = normalizeLookalikes(email.trim()).toLowerCase();
+
+    const attempt = (pw) =>
+      withNetworkRetry(async () => {
+        const { data: res, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: pw });
+        if (error) throw error;
+        return res;
+      });
+
+    let data;
+    try {
+      data = await attempt(password);
+    } catch (err) {
+      if (!isInvalidCredsError(err)) throw err;
+      const trimmed = password.trim();
+      const normalized = normalizeLookalikes(trimmed);
+      if (trimmed && trimmed !== password) {
+        try {
+          data = await attempt(trimmed);
+        } catch (err2) {
+          if (normalized !== trimmed && isInvalidCredsError(err2)) {
+            data = await attempt(normalized);
+          } else {
+            throw err2;
+          }
+        }
+      } else if (normalized !== password) {
+        data = await attempt(normalized);
+      } else {
+        throw err;
+      }
+    }
+
     if (data?.session) {
       supabase.rpc('record_auth_event', { p_action: 'sign_in' }).then(() => {}, () => {});
     }
