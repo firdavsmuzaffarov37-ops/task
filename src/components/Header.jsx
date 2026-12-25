@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, BellOff, CalendarClock, Check, Cloud, Globe, LogOut, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { Bell, BellOff, CalendarClock, Check, Globe, LogOut, Menu, Moon, Plus, Sun } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -155,7 +155,7 @@ function Reminders() {
 
 export default function Header({ onMenuClick }) {
   const { profile, isDark, toggleTheme } = useTasks();
-  const { user, isConfigured, signOut } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const { pathname } = useLocation();
@@ -172,9 +172,9 @@ export default function Header({ onMenuClick }) {
   };
 
   const pageTitle = TITLE_KEYS[pathname] ? t(TITLE_KEYS[pathname]) : 'TaskFlow';
-  const displayName = user?.isDemoAdmin ? 'Admin' : profile.name;
-  const displayRole = user?.isDemoAdmin ? t('adminPage.roleAdmin') : profile.major || t('common.student');
-  const displayAvatar = user?.isDemoAdmin ? '' : profile.avatar;
+  const displayName = profile.name || (isAdmin ? t('adminPage.roleAdmin') : t('common.student'));
+  const displayRole = isAdmin ? profile.major || t('adminPage.roleAdmin') : profile.major || t('common.student');
+  const displayAvatar = profile.avatar;
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-canvas/90 backdrop-blur-md transition-colors dark:border-white/[0.07] dark:bg-slate-950/90">
@@ -211,26 +211,16 @@ export default function Header({ onMenuClick }) {
             </button>
             <Reminders />
           </div>
-          {isConfigured &&
-            (user ? (
-              <button
-                onClick={handleSignOut}
-                className="icon-btn h-9 w-9"
-                aria-label={t('auth.signOut')}
-                title={`${t('auth.cloudSynced')} · ${user.email}`}
-              >
-                <LogOut size={17} />
-              </button>
-            ) : (
-              <Link
-                to="/login"
-                className="btn-secondary py-1.5 text-xs"
-                title={t('auth.localMode')}
-              >
-                <Cloud size={15} className="text-primary-500" />
-                <span className="hidden sm:inline">{t('auth.signIn')}</span>
-              </Link>
-            ))}
+          {user && (
+            <button
+              onClick={handleSignOut}
+              className="icon-btn h-9 w-9"
+              aria-label={t('auth.signOut')}
+              title={`${t('auth.cloudSynced')} · ${user.email}`}
+            >
+              <LogOut size={17} />
+            </button>
+          )}
           <span className="hidden h-5 w-px bg-slate-200 dark:bg-white/10 sm:block" />
           <Link to="/profile" className="flex items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.06] sm:pr-2.5" aria-label={t('nav.profile')}>
             <Avatar src={displayAvatar} name={displayName} size={32} />

@@ -26,6 +26,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useTasks } from '../context/TaskContext';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import StatCard from '../components/StatCard';
 import ProgressBar from '../components/ProgressBar';
@@ -88,6 +89,7 @@ function ViewAll({ to }) {
 
 export default function Dashboard() {
   const { tasks, stats, profile, isDark } = useTasks();
+  const { user } = useAuth();
   const { t, tCategory, tPriority, tStatus, formatDate, getGreeting, getDueInfo, getWeekdayShort } = useLanguage();
   const { toggle } = useTaskActions();
   const navigate = useNavigate();
@@ -131,6 +133,7 @@ export default function Dashboard() {
     { name: tStatus('In Progress'), value: stats.inProgress, fill: '#BE4E26' },
     { name: tStatus('To Do'), value: stats.pending - stats.inProgress, fill: isDark ? '#2A2926' : '#E5E2DA' },
   ];
+  const chartPieData = stats.total ? pieData : [{ name: '—', value: 1, fill: isDark ? '#242320' : '#ECE9E1' }];
 
   const axis = {
     stroke: isDark ? '#736E65' : '#8A847A',
@@ -138,7 +141,8 @@ export default function Dashboard() {
     fontFamily: '"JetBrains Mono", monospace',
   };
   const grid = isDark ? '#242320' : '#ECE9E1';
-  const firstName = profile.name?.split(' ')[0] || '—';
+  const fallbackName = user?.user_metadata?.name || user?.email?.split('@')[0] || '';
+  const firstName = (profile.name || fallbackName).trim().split(/\s+/)[0] || '';
 
   return (
     <div className="space-y-6">
@@ -149,7 +153,7 @@ export default function Dashboard() {
             {formatDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-ink dark:text-[#F3F1EC] sm:text-4xl">
-            {getGreeting()}, {firstName}.
+            {firstName ? `${getGreeting()}, ${firstName}.` : `${getGreeting()}.`}
           </h1>
           <p className="mt-1.5 max-w-xl text-sm text-slate-600 dark:text-slate-400">
             {stats.overdue > 0
@@ -254,12 +258,12 @@ export default function Dashboard() {
           <div className="relative h-48">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={pieData} dataKey="value" nameKey="name" innerRadius="70%" outerRadius="94%" paddingAngle={stats.total ? 2 : 0} cornerRadius={4} stroke="none" startAngle={90} endAngle={-270}>
-                  {pieData.map((d) => (
+                <Pie data={chartPieData} dataKey="value" nameKey="name" innerRadius="70%" outerRadius="94%" paddingAngle={stats.total ? 2 : 0} cornerRadius={4} stroke="none" startAngle={90} endAngle={-270}>
+                  {chartPieData.map((d) => (
                     <Cell key={d.name} fill={d.fill} />
                   ))}
                 </Pie>
-                <Tooltip content={<ChartTooltip />} />
+                {stats.total > 0 && <Tooltip content={<ChartTooltip />} />}
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">

@@ -7,12 +7,10 @@ import {
   ListTodo,
   PlusCircle,
   Settings,
-  ShieldCheck,
   User,
   X,
 } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
-import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { cn } from '../utils/helpers';
 import { Logo } from './ui';
@@ -24,7 +22,6 @@ export const NAV_ITEMS = [
   { to: '/add', labelKey: 'nav.add', icon: PlusCircle },
   { to: '/completed', labelKey: 'nav.completed', icon: CheckCircle2, countKey: 'completed' },
   { to: '/profile', labelKey: 'nav.profile', icon: User },
-  { to: '/admin', labelKey: 'nav.admin', icon: ShieldCheck },
   { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ];
 
@@ -76,9 +73,7 @@ function NavItem({ item, collapsed, count, onNavigate, label }) {
 
 function SidebarContent({ collapsed, onNavigate, onToggleCollapse, onClose, mobile }) {
   const { stats } = useTasks();
-  const { isAdmin } = useAuth();
   const { t } = useLanguage();
-  const visibleItems = NAV_ITEMS.filter((item) => item.to !== '/admin' || isAdmin);
   return (
     <div className="flex h-full flex-col">
       <div className={cn('flex h-16 items-center border-b border-slate-200/80 px-4 dark:border-white/[0.07]', collapsed ? 'justify-center px-0' : 'justify-between')}>
@@ -96,7 +91,7 @@ function SidebarContent({ collapsed, onNavigate, onToggleCollapse, onClose, mobi
             {t('common.menu')}
           </p>
         )}
-        {visibleItems.map((item) => (
+        {NAV_ITEMS.map((item) => (
           <NavItem
             key={item.to}
             item={item}

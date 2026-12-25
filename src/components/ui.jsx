@@ -3,27 +3,20 @@ import { getInitials, cn } from '../utils/helpers';
 export function Logo({ collapsed = false, inverted = false }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div
+      <img
+        src="/icon.png"
+        alt="TaskFlow"
+        width={36}
+        height={36}
         className={cn(
-          'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-          inverted
-            ? 'bg-[#F3F1EC] text-ink'
-            : 'bg-ink text-[#FAF9F6] dark:bg-[#F3F1EC] dark:text-ink',
+          'h-9 w-9 shrink-0 rounded-[9px] object-contain shadow-soft',
+          inverted ? 'ring-1 ring-white/15' : 'ring-1 ring-black/5 dark:ring-white/15',
         )}
-      >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-        <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary-500" />
-      </div>
+      />
       {!collapsed && (
-        <span
-          className={cn(
-            'font-display text-[20px] font-semibold tracking-tight',
-            inverted ? 'text-[#F3F1EC]' : 'text-ink dark:text-[#F3F1EC]',
-          )}
-        >
-          TaskFlow
+        <span className="font-sans text-[20px] font-extrabold tracking-[-0.025em]">
+          <span className={cn(inverted ? 'text-[#F3F1EC]' : 'text-ink dark:text-[#F3F1EC]')}>Task</span>
+          <span className="bg-gradient-to-r from-[#FF8A00] to-[#EA580C] bg-clip-text text-transparent">Flow</span>
         </span>
       )}
     </div>

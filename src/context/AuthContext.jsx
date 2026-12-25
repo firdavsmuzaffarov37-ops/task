@@ -3,24 +3,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
-const ADMIN_SESSION_KEY = 'taskflow_admin_session';
-const DEMO_ADMIN_EMAIL = 'admin@gmail.com';
-const DEMO_ADMIN_PASS = 'adminjon123';
-
-const DEMO_ADMIN_USER = {
-  id: 'admin-local',
-  email: DEMO_ADMIN_EMAIL,
-  user_metadata: { name: 'Admin', role: 'admin' },
-  isDemoAdmin: true,
-};
-
-const readAdminSession = () => {
-  try {
-    return window.localStorage.getItem(ADMIN_SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
+const isUserAdmin = (u) => Boolean(u?.app_metadata?.role === 'admin');
 
 const isNetworkFetchError = (err) =>
   err && typeof err.message === 'string' && /failed to fetch|networkerror|load failed/i.test(err.message);
@@ -37,11 +20,15 @@ async function withNetworkRetry(fn) {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
-  const [demoAdmin, setDemoAdmin] = useState(readAdminSession);
-  const [loading, setLoading] = useState(isSupabaseConfigured && !readAdminSession());
+  const [loading, setLoading] = useState(isSupabaseConfigured);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   useEffect(() => {
+    try {
+      window.localStorage.removeItem('taskflow_admin_session');
+    } catch {
+      /* ignore storage error */
+    }
     if (!isSupabaseConfigured || !supabase) {
       setLoading(false);
       return undefined;
@@ -72,27 +59,17 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signIn = useCallback(async (email, password) => {
-    const cleanEmail = email.trim();
-    const normalizedEmail = cleanEmail.toLowerCase();
-
-    // Admin shortcut (redirects straight to /admin)
-    if (normalizedEmail === DEMO_ADMIN_EMAIL && password === DEMO_ADMIN_PASS) {
-      try {
-        window.localStorage.setItem(ADMIN_SESSION_KEY, '1');
-      } catch {
-        /* ignore storage error */
-      }
-      setDemoAdmin(true);
-      return { user: DEMO_ADMIN_USER, isAdmin: true };
-    }
-
     if (!supabase) throw new Error('Authentication service is not configured.');
+    const cleanEmail = email.trim();
     const data = await withNetworkRetry(async () => {
       const { data: res, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (error) throw error;
       return res;
     });
-    const isAdmin = normalizedEmail === DEMO_ADMIN_EMAIL;
+    if (data?.session) {
+      supabase.rpc('record_auth_event', { p_action: 'sign_in' }).then(() => {}, () => {});
+    }
+    const isAdmin = isUserAdmin(data?.user);
     return { ...data, isAdmin };
   }, []);
 
@@ -119,38 +96,34 @@ export function AuthProvider({ children }) {
         if (loginErr) throw loginErr;
         return loginRes;
       });
-      if (signedIn?.session) return signedIn;
+      if (signedIn?.session) {
+        supabase.rpc('record_auth_event', { p_action: 'sign_up' }).then(() => {}, () => {});
+        return signedIn;
+      }
+    } else {
+      supabase.rpc('record_auth_event', { p_action: 'sign_up' }).then(() => {}, () => {});
     }
 
     return data;
   }, []);
 
   const signOut = useCallback(async () => {
-    if (demoAdmin) {
-      try {
-        window.localStorage.removeItem(ADMIN_SESSION_KEY);
-      } catch {
-        /* ignore storage error */
-      }
-      setDemoAdmin(false);
-    }
     if (supabase && session) {
       setSession(null);
       await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     }
-  }, [demoAdmin, session]);
+  }, [session]);
 
   const openAuthModal = useCallback(() => setAuthModalOpen(true), []);
   const closeAuthModal = useCallback(() => setAuthModalOpen(false), []);
 
-  const user = session?.user || (demoAdmin ? DEMO_ADMIN_USER : null);
-  const isAdmin = Boolean(demoAdmin || session?.user?.email?.toLowerCase() === DEMO_ADMIN_EMAIL);
+  const user = session?.user || null;
+  const isAdmin = isUserAdmin(user);
 
   const value = useMemo(
     () => ({
       user,
       isAdmin,
-      isDemoAdmin: demoAdmin,
       session,
       loading,
       isConfigured: isSupabaseConfigured,
@@ -161,7 +134,7 @@ export function AuthProvider({ children }) {
       openAuthModal,
       closeAuthModal,
     }),
-    [user, isAdmin, demoAdmin, session, loading, signIn, signUp, signOut, authModalOpen, openAuthModal, closeAuthModal],
+    [user, isAdmin, session, loading, signIn, signUp, signOut, authModalOpen, openAuthModal, closeAuthModal],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

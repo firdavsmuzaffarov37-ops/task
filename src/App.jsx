@@ -42,14 +42,14 @@ function NotFound() {
 /** Show a one-time deadline reminder toast per browser session. */
 function useStartupReminder() {
   const { tasks, settings } = useTasks();
-  const { user, isConfigured } = useAuth();
+  const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const shown = useRef(false);
 
   useEffect(() => {
     if (shown.current || !settings.reminders) return undefined;
-    if (isConfigured && !user) return undefined;
+    if (!user) return undefined;
     shown.current = true;
     if (sessionStorage.getItem('taskflow_reminded')) return undefined;
     const timer = setTimeout(() => {
@@ -67,12 +67,12 @@ function useStartupReminder() {
     }, 800);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, isConfigured]);
+  }, [user]);
 }
 
 export default function App() {
   const { settings } = useTasks();
-  const { user, loading, isConfigured } = useAuth();
+  const { user, isAdmin, loading } = useAuth();
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -85,7 +85,7 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  if (isConfigured && loading) {
+  if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas dark:bg-slate-950">
         <Logo />
@@ -96,8 +96,8 @@ export default function App() {
 
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
 
-  // Require login before entering the app
-  if (isConfigured && !user) {
+  // Always require login before entering the app (for every first-time or signed-out visitor)
+  if (!user) {
     return (
       <Routes location={location}>
         <Route path="/login" element={<Login />} />
@@ -107,7 +107,19 @@ export default function App() {
     );
   }
 
-  // Already signed in: keep users out of /login and /register
+  // Dedicated standalone Admin Portal — completely isolated from the regular user workspace
+  if (user && isAdmin) {
+    return (
+      <div className="min-h-screen bg-canvas dark:bg-slate-950">
+        <Routes location={location}>
+          <Route path="/admin" element={<Admin />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Routes>
+      </div>
+    );
+  }
+
+  // Already signed in regular user: keep out of /login and /register
   if (user && isAuthPage) {
     return <Navigate to="/" replace />;
   }
@@ -126,7 +138,8 @@ export default function App() {
               <Route path="/add" element={<AddTask />} />
               <Route path="/completed" element={<Completed />} />
               <Route path="/profile" element={<Profile />} />
-              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin" element={<Navigate to="/" replace />} />
+              <Route path="/admin/*" element={<Navigate to="/" replace />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

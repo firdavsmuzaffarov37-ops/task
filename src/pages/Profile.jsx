@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Camera, CheckCircle2, GraduationCap, Mail, Save, Trash2, Upload, User, BookOpen, ListChecks, Clock } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -56,6 +56,17 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
+
+  useEffect(() => {
+    setForm({
+      name: profile.name || '',
+      email: profile.email || '',
+      university: profile.university || '',
+      major: profile.major || '',
+      bio: profile.bio || '',
+    });
+    setErrorKeys(false);
+  }, [profile.name, profile.email, profile.university, profile.major, profile.bio]);
 
   const dirty = ['name', 'email', 'university', 'major', 'bio'].some((k) => (profile[k] || '') !== form[k]);
   const errors = errorKeys ? validate(form, t) : {};

@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#181816"/><path d="M9.5 16.5l4.2 4.2L22.5 12" fill="none" stroke="#FAF9F6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="8" r="2.5" fill="#BE4E26"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="sq">
+      <rect width="64" height="64" rx="15" />
+    </clipPath>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22211F" />
+      <stop offset="100%" stop-color="#0E0E0D" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EA580C" />
+      <stop offset="60%" stop-color="#FF8A00" />
+      <stop offset="100%" stop-color="#FFB319" />
+    </linearGradient>
+    <linearGradient id="dotGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFC233" />
+      <stop offset="100%" stop-color="#F97316" />
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="64" height="64" fill="url(#bgGrad)" />
+    <path d="M22 64 C32 62, 39 53, 48 50 C55 47.5, 60 40, 64 31 L64 64 Z" fill="url(#waveGrad)" />
+    <rect x="13" y="16" width="21" height="5" rx="2.5" fill="#5C5B57" />
+    <rect x="13" y="25" width="17" height="5" rx="2.5" fill="#5C5B57" />
+    <circle cx="46" cy="17" r="5.5" fill="url(#dotGrad)" />
+    <path d="M19.5 39.5 L27.5 47.5 L44 30" fill="none" stroke="#FAF7F0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
